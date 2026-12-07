@@ -112,14 +112,16 @@ To enable Jev decision-model sorting and ranked retrieval, set `JEV_DECISIONS_AP
 <!-- PORTFOLIO_STACK_START -->
 ## Part of the Proof-Carrying Agents stack
 
-Binah is part of Mark Lerner's open-source portfolio of mechanical guarantees for production AI agents.
+This repository belongs to **Layer 3. Governed memory and operator workspaces** in Mark Lerner's open-source [Proof-Carrying Agents portfolio](https://github.com/MarkLernReBar). Every repository replaces prompt guesswork with a mechanical check you can verify offline.
 
 | Repository | Mechanical guarantee |
 | --- | --- |
-| [decision-spec](https://github.com/MarkLernReBar/decision-spec) | Compiles a YAML decision rubric into calibrated, evidence-backed judgments that select from stored spans or abstain. |
-| [agui-replay-ledger](https://github.com/MarkLernReBar/agui-replay-ledger) | Resumes an agent UI stream after disconnects with signed cursors and a tamper-evident replay ledger. |
-| [django-tenant-outbox](https://github.com/MarkLernReBar/django-tenant-outbox) | Provides a multi-tenant transactional outbox for Django with pre-effect authority validation and two-phase exactly-once receipts. |
-| [MarkLernReBar](https://github.com/MarkLernReBar/MarkLernReBar) | Lists the full open-source portfolio across evidence systems, agent plumbing, and evaluation tools. |
+| **binah** (this repo) | Full-stack RLS organizational memory engine with pairwise Trainer and nightly consolidation |
+| [langgraph-tenant-memory](https://github.com/MarkLernReBar/langgraph-tenant-memory) | PgBouncer-safe SET LOCAL LangGraph pools and grant-monotonic 4-window memory mounts |
+| [scoped-agent-kg](https://github.com/MarkLernReBar/scoped-agent-kg) | Transactional Neo4j agent KG with NodeIndexSeek tenant lenses and canonical edge dedup |
+| [decisions-harness](https://github.com/MarkLernReBar/decisions-harness) | 19-ADR operator agent workspace with live source-backed artifacts and step rewind |
+
+Explore all 6 layers and the complete architecture map on the [MarkLernReBar profile](https://github.com/MarkLernReBar).
 <!-- PORTFOLIO_STACK_END -->
 
 ## License
