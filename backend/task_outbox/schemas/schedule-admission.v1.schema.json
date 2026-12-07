@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.local/contracts/task-outbox/schedule-admission.v1.schema.json",
+  "title": "TaskOutbox Schedule Admission v1",
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "properties": {
+        "schema_version": {"const": "task_outbox.schedule_admission.v1"}
+      },
+      "required": ["schema_version"]
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema_version", "operation", "organization_id"],
+      "properties": {
+        "schema_version": {"const": "task_outbox.schedule_admission.v1"},
+        "operation": {"const": "admit_due_rows_for_tenant"},
+        "organization_id": {"type": "string", "format": "uuid"},
+        "using": {"type": "string", "minLength": 1, "maxLength": 120}
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "operation",
+        "organization_id",
+        "admitted",
+        "duplicate",
+        "capacity_denied",
+        "immediate_published",
+        "hinted"
+      ],
+      "properties": {
+        "schema_version": {"const": "task_outbox.schedule_admission.v1"},
+        "operation": {"const": "admit_due_rows_for_tenant"},
+        "organization_id": {"type": "string", "format": "uuid"},
+        "admitted": {"type": "integer", "minimum": 0},
+        "duplicate": {"type": "integer", "minimum": 0},
+        "capacity_denied": {"type": "integer", "minimum": 0},
+        "immediate_published": {"type": "integer", "minimum": 0},
+        "hinted": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

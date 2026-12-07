@@ -1,0 +1,100 @@
+/* The typed legend the graph surfaces share: a group key that can filter, and the
+   relationship types the drawn links carry. Tokens only. */
+.knowledge-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: var(--rb-space-sm) var(--rb-space-xl);
+  padding-inline: var(--rb-space-xl);
+  padding-block: var(--rb-space-sm);
+  border-top: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+}
+/* What the counts below cover, on its own line: a bounded payload says so before the key. */
+.knowledge-graph-legend-scope {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--rb-muted);
+}
+.knowledge-graph-legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-sm);
+}
+/* A colour key dot, also drawn in each group heading. */
+.knowledge-graph-swatch {
+  flex: none;
+  width: var(--rb-space-sm);
+  height: var(--rb-space-sm);
+  border-radius: var(--rb-radius-pill);
+}
+.knowledge-graph-legend-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rb-space-sm);
+  min-height: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  padding-inline: var(--rb-space-sm);
+  padding-block: var(--rb-space-2xs);
+  border: 0;
+  border-radius: var(--rb-radius-control);
+  color: var(--rb-text-body);
+  background: transparent;
+  cursor: pointer;
+}
+.knowledge-graph-legend-button[aria-pressed='true'] {
+  background: var(--rb-teal-soft);
+  box-shadow: var(--rb-ring-active);
+}
+.knowledge-graph-legend-button > span:last-child {
+  color: var(--rb-muted);
+}
+/* A filter entry is pressed while its pages are drawn, so "pressed" is the resting state
+   and must not read as a selection; the hidden group is the one that recedes. */
+.knowledge-graph-legend-button.is-toggle[aria-pressed='true'] {
+  background: transparent;
+  box-shadow: none;
+}
+.knowledge-graph-legend-button.is-toggle[aria-pressed='false'] {
+  color: var(--rb-muted);
+}
+.knowledge-graph-legend-button.is-toggle[aria-pressed='false'] .knowledge-graph-swatch {
+  opacity: 0.25;
+}
+/* A folded population's count is not a drawn-node count; the word carries that, so the
+   marker never depends on colour or position. */
+.knowledge-graph-legend-grouped {
+  padding-inline: var(--rb-space-2xs);
+  border-radius: var(--rb-radius-pill);
+  color: var(--rb-muted);
+  background: var(--rb-surface-muted);
+}
+.knowledge-graph-legend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rb-space-sm);
+  padding-inline: var(--rb-space-md);
+  padding-block: var(--rb-space-2xs);
+  border-radius: var(--rb-radius-pill);
+  color: var(--rb-muted);
+  background: var(--rb-surface-muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .knowledge-graph-legend-button:hover {
+    background: var(--rb-surface-muted);
+  }
+  .knowledge-graph-legend-button[aria-pressed='true']:hover {
+    background: var(--rb-teal-soft);
+  }
+  .knowledge-graph-legend-button.is-toggle[aria-pressed='true']:hover {
+    background: var(--rb-surface-muted);
+  }
+}
+
+@media (pointer: coarse) {
+  .knowledge-graph-legend-button {
+    min-height: calc(var(--rb-space-3xl) * 2);
+  }
+}

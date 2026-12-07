@@ -1,0 +1,208 @@
+/**
+ * The assistant Knowledge screen's styles.
+ *
+ * Two rules hold the layout together: a result never depends on hover to be
+ * readable (the citation line is visible text, not a tooltip), and the live region is
+ * visually quiet but present, so a screen reader announces it and a sighted reader is
+ * not shouted at.
+ */
+.ba-screen {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-lg, 20px);
+  padding: var(--rb-space-lg, 20px);
+  max-width: 960px;
+}
+
+.ba-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--rb-space-md, 12px);
+}
+
+.ba-header h1 {
+  margin: 0 0 4px;
+  font-size: var(--rb-font-xl, 24px);
+}
+
+.ba-lede,
+.ba-note {
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+.ba-limits {
+  display: flex;
+  gap: var(--rb-space-lg, 20px);
+  margin: 0;
+}
+
+.ba-limits dt {
+  font-size: var(--rb-font-xs, 11px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rb-muted);
+}
+
+.ba-limits dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+
+.ba-ask,
+.ba-followup,
+.ba-proposal form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm, 8px);
+  align-items: flex-start;
+}
+
+.ba-ask {
+  padding: var(--rb-space-md, 12px);
+  border: 1px solid var(--rb-border, #e5e7eb);
+  border-radius: 12px;
+}
+
+.ba-live {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: var(--rb-font-sm, 13px);
+  color: var(--rb-muted);
+}
+
+.ba-refusal {
+  padding: var(--rb-space-md, 12px);
+  border-left: 3px solid var(--rb-danger-text, #b42318);
+  background: var(--rb-orange-soft, #fef3f2);
+  border-radius: 8px;
+}
+
+.ba-turns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-lg, 20px);
+}
+
+.ba-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md, 12px);
+  padding: var(--rb-space-md, 12px) 0;
+  border-top: 1px solid var(--rb-border, #e5e7eb);
+}
+
+.ba-question {
+  margin: 0;
+  font-size: var(--rb-font-md, 16px);
+}
+
+.ba-citation-list,
+.ba-receipt-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md, 12px);
+}
+
+.ba-citation {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: var(--rb-space-md, 12px);
+  border: 1px solid var(--rb-border, #e5e7eb);
+  border-radius: 12px;
+  background: var(--rb-surface, #fff);
+}
+
+.ba-citation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-sm, 8px);
+}
+
+.ba-citation-title {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.ba-citation-snippet {
+  margin: 0;
+}
+
+.ba-citation-meta {
+  margin: 0;
+  font-size: var(--rb-font-sm, 13px);
+  color: var(--rb-muted);
+}
+
+.ba-citation-line {
+  display: block;
+  padding: 4px 6px;
+  background: var(--rb-source-eef1f0, #f2f4f3);
+  border-radius: 6px;
+  font-size: var(--rb-font-sm, 13px);
+  overflow-wrap: anywhere;
+}
+
+.ba-followup-result,
+.ba-page {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--rb-space-md, 12px);
+  border-radius: 12px;
+  background: var(--rb-source-eef1f0, #f2f4f3);
+}
+
+.ba-reply,
+.ba-page-body {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.ba-page h4,
+.ba-page h2 {
+  margin: 0;
+}
+
+.ba-empty {
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+.ba-proposal,
+.ba-receipts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm, 8px);
+}
+
+.ba-proposal h2,
+.ba-receipts h2 {
+  margin: 0;
+  font-size: var(--rb-font-md, 16px);
+}
+
+.ba-proposed {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+  padding: var(--rb-space-md, 12px);
+  border-radius: 12px;
+  border: 1px solid var(--rb-border, #e5e7eb);
+}
+
+.ba-receipt {
+  display: flex;
+  gap: var(--rb-space-md, 12px);
+  font-size: var(--rb-font-sm, 13px);
+  color: var(--rb-muted);
+}

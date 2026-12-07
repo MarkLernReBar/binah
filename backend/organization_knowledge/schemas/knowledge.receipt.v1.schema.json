@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.receipt.v1.schema.json",
+  "$defs": {
+    "Request": {"type": "object", "additionalProperties": false, "required": ["context", "receipt_id"], "properties": {"context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"}, "receipt_id": {"type": "string", "format": "uuid"}}},
+    "Result": {"type": "object", "additionalProperties": false, "required": ["receipt_id", "operation", "status", "object_count", "latency_ms", "created_at"], "properties": {"receipt_id": {"type": "string", "format": "uuid"}, "operation": {"type": "string"}, "status": {"enum": ["succeeded", "denied", "truncated", "failed"]}, "object_count": {"type": "integer", "minimum": 0}, "latency_ms": {"type": "integer", "minimum": 0}, "token_count": {"type": "integer", "minimum": 0}, "cost_usd": {"type": "number", "minimum": 0}, "created_at": {"type": "string", "format": "date-time"}}}
+  }
+}

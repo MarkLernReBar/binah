@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.outcome-observation.v1.schema.json",
+  "$defs": {
+    "AuthorityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "object_type", "object_ref", "revision_ref"],
+      "properties": {
+        "surface": {"type": "string", "minLength": 1},
+        "object_type": {"type": "string", "minLength": 1},
+        "object_ref": {"type": "string", "minLength": 1},
+        "revision_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "SubjectRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type", "canonical_id", "authority_key"],
+      "properties": {
+        "object_type": {"type": "string", "minLength": 1},
+        "canonical_id": {"type": "string", "minLength": 1},
+        "authority_key": {"type": "string", "minLength": 1}
+      }
+    },
+    "ExecutionRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["execution_type", "run_ref"],
+      "properties": {
+        "execution_type": {"enum": ["engine_run", "module_operation"]},
+        "engine_key": {"type": "string", "minLength": 1},
+        "module_key": {"type": "string", "minLength": 1},
+        "run_ref": {"type": "string", "minLength": 1},
+        "step_ref": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"execution_type": {"const": "engine_run"}}, "required": ["execution_type"]},
+          "then": {"required": ["engine_key"]}
+        },
+        {
+          "if": {"properties": {"execution_type": {"const": "module_operation"}}, "required": ["execution_type"]},
+          "then": {"required": ["module_key"]}
+        }
+      ]
+    },
+    "Request": {
+      "description": "Non-activating evidence intake for an outcome already recorded by its authoritative engine or module. It never creates or updates an engine ledger record or accepted knowledge publication.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "outcome_authority", "subject", "observation_kind", "execution", "action_receipt_ref", "context_receipt_ref", "correlation_id", "causation_id", "occurred_at", "observed_at", "payload", "payload_hash", "idempotency_key"],
+      "properties": {
+        "context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"},
+        "outcome_authority": {"$ref": "#/$defs/AuthorityRef"},
+        "subject": {"$ref": "#/$defs/SubjectRef"},
+        "observation_kind": {"type": "string", "minLength": 1},
+        "execution": {"$ref": "#/$defs/ExecutionRef"},
+        "action_receipt_ref": {"type": "string", "minLength": 1},
+        "context_receipt_ref": {"type": "string", "minLength": 1},
+        "correlation_id": {"type": "string", "minLength": 1},
+        "causation_id": {"type": "string", "minLength": 1},
+        "occurred_at": {"type": "string", "format": "date-time"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "payload": {"type": "object"},
+        "payload_hash": {"type": "string", "minLength": 1},
+        "evidence_refs": {
+          "type": "array",
+          "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}
+        },
+        "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 255}
+      }
+    },
+    "Result": {
+      "description": "The observation is evidence only. It is not an accepted publication and cannot become resolvable without the normal candidate and acceptance path.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "resolvable", "receipt"],
+      "properties": {
+        "status": {"enum": ["recorded", "duplicate", "deferred", "rejected"]},
+        "resolvable": {"const": false},
+        "intake_evidence_id": {"type": "string", "format": "uuid"},
+        "reason": {"type": "string"},
+        "receipt": {"$ref": "common.v1.schema.json#/$defs/ReceiptRef"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"status": {"enum": ["recorded", "duplicate"]}}, "required": ["status"]},
+          "then": {"required": ["intake_evidence_id"]}
+        }
+      ]
+    }
+  }
+}

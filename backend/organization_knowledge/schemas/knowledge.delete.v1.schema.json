@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.delete.v1.schema.json",
+  "$defs": {
+    "Request": {"type": "object", "additionalProperties": false, "required": ["context", "provider_key", "source_ref", "reason", "idempotency_key"], "properties": {"context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"}, "provider_key": {"type": "string", "minLength": 1, "maxLength": 120}, "source_ref": {"type": "string", "minLength": 1, "maxLength": 512}, "reason": {"type": "string", "minLength": 1, "maxLength": 255}, "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 255}}},
+    "Result": {"type": "object", "additionalProperties": false, "required": ["tombstone_id", "invalidated_revision_ids", "receipt"], "properties": {"tombstone_id": {"type": "string", "format": "uuid"}, "invalidated_revision_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}}, "receipt": {"$ref": "common.v1.schema.json#/$defs/ReceiptRef"}}}
+  }
+}

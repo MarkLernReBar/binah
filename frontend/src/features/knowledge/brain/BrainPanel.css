@@ -1,0 +1,885 @@
+.brain-panel {
+  display: grid;
+  gap: var(--rb-space-xl);
+  min-width: 0;
+  /*
+   * H1: this pane owns the scroll for its own long queue.
+   *
+   * The proposals list is a flowing page, not a paged pane: 211 waiting rows
+   * measured 37,143px on staging. `.knowledge-page` is a fixed-height flex column
+   * with `overflow: hidden` (KnowledgeWorkspace.css) under the rule that "every
+   * Knowledge pane scrolls itself", and `.knowledge-work-area` carries no overflow,
+   * so that queue was clipped at the fold -- no wheel, no scrollbar, and only
+   * keyboard focus or scrollIntoView (which is why scripted UAT passed) could reach
+   * row 211. Every other Manage pane already scrolls itself: `.knowledge-review-list`
+   * and `.knowledge-review-detail`, `.knowledge-profile-list` and
+   * `.knowledge-profile-editor`, and `.knowledge-sources` are all height:100% +
+   * overflow:auto in KnowledgeManagement.css. This is the same shape for the pane
+   * that owns the long content.
+   *
+   * The work area is deliberately NOT the owner. It also hosts the review tab, whose
+   * `.knowledge-review-layout` already fills it at height:100% and scrolls its own
+   * two columns, so an overflow there would nest a second scrollbar inside a
+   * scrolling pane.
+   *
+   * Below 768px `.knowledge-page` becomes height:auto/overflow:visible
+   * (KnowledgeWorkspace.css), the percentage height resolves to auto, and main.scrl
+   * keeps scrolling as it does today -- the panel stays 58,020px of content with no
+   * scrollbar of its own, so no nested pane scrollbar appears there either.
+   *
+   * `align-content: start` is not cosmetic. A grid container with a definite height
+   * stretches its auto tracks under `align-content: normal`, so once this rule gave
+   * the panel `height: 100%` a short-content state would stretch the heading row
+   * instead of resting at the top. Measured in the non-admin pane (the denied notice,
+   * 996x870): heading row 44 -> 192px, its title 256 -> 404, the notice 308 -> 456,
+   * while the original stylesheet (auto height, 358px) sat at 44/256/308. With the
+   * tracks started at the top the pane measures 44/256/308 again and the long queue
+   * still scrolls. The `identityPending` skeletons are the same mechanism on every
+   * cold load.
+   */
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  align-content: start;
+  padding: var(--rb-space-xl);
+  padding-block-end: var(--rb-space-3xl);
+}
+
+.brain-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--rb-space-lg);
+  min-width: 0;
+}
+
+.brain-heading h2,
+.brain-history h3,
+.brain-inline-review h3,
+.brain-inline-review h4,
+.brain-inline-review h5,
+.brain-inline-review p,
+.brain-inline-review dl,
+.brain-inline-review pre {
+  margin: 0;
+}
+
+.brain-heading h2,
+.brain-history h3,
+.brain-inline-review h3,
+.brain-inline-review h4,
+.brain-inline-review h5 {
+  color: var(--rb-text);
+}
+
+.brain-list,
+.brain-claim-review-list {
+  display: grid;
+  gap: var(--rb-space-lg);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brain-queue-root {
+  display: grid;
+  gap: var(--rb-space-lg);
+  min-width: 0;
+  outline: none;
+}
+
+.brain-proposal {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+  padding: var(--rb-space-xl);
+  border-radius: var(--rb-card-radius);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default);
+  color: var(--rb-text);
+}
+
+.brain-proposal[data-selected='true'] {
+  background: var(--rb-teal-soft);
+}
+
+.brain-proposal-head,
+.brain-inline-review-heading,
+.brain-claim-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+}
+
+.brain-inline-review-heading {
+  justify-content: space-between;
+}
+
+.brain-meta,
+.brain-whitespace-note,
+.brain-diff-legend {
+  color: var(--rb-muted);
+}
+
+.brain-reason-text,
+.brain-claims,
+.brain-empty-copy,
+.brain-action-explanation {
+  margin: 0;
+  color: var(--rb-text-body);
+}
+
+.brain-claims {
+  padding-inline-start: var(--rb-space-xl);
+}
+
+.brain-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+}
+
+.brain-reason,
+.brain-failure,
+.brain-loading,
+.brain-complete-preview,
+.brain-review-section,
+.brain-diff-block,
+.brain-final-action,
+.brain-acceptance-readback,
+.brain-deferred {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-failure {
+  justify-items: start;
+}
+
+.brain-inline-review {
+  display: grid;
+  gap: var(--rb-space-xl);
+  min-width: 0;
+  padding: var(--rb-space-xl);
+  border-radius: var(--rb-radius-tile);
+  background: var(--rb-surface-muted);
+  box-shadow: var(--rb-ring-default);
+}
+
+.brain-review-summary,
+.brain-review-section,
+.brain-final-action,
+.brain-acceptance-readback {
+  padding: var(--rb-space-lg);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default);
+}
+
+.brain-review-summary {
+  display: grid;
+  gap: var(--rb-space-sm);
+}
+
+.brain-fields,
+.brain-review-meta,
+.brain-claim-meta {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-fields > div,
+.brain-review-meta > div,
+.brain-claim-meta > div {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  min-width: 0;
+}
+
+.brain-fields dt,
+.brain-review-meta dt,
+.brain-claim-meta dt {
+  color: var(--rb-muted);
+}
+
+.brain-fields dd,
+.brain-review-meta dd,
+.brain-claim-meta dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--rb-text-body);
+}
+
+.brain-preserved-text,
+.brain-diff-block pre {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: break-spaces;
+  color: var(--rb-text-body);
+  user-select: text;
+}
+
+.brain-claim-review {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+  padding: var(--rb-space-lg);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-surface-muted);
+}
+
+.brain-deferred {
+  padding-block-start: var(--rb-space-md);
+}
+
+.brain-pages {
+  display: grid;
+  gap: var(--rb-space-xl);
+  align-items: start;
+  min-width: 0;
+}
+
+.brain-page-row {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  width: 100%;
+  min-width: 0;
+  padding: var(--rb-space-lg);
+  border-radius: var(--rb-radius-tile);
+  text-align: start;
+  box-shadow: var(--rb-ring-default);
+}
+
+.brain-page-row[aria-pressed='true'] {
+  background: var(--rb-teal-soft);
+  box-shadow: var(--rb-ring-default);
+}
+
+.brain-history {
+  min-width: 0;
+}
+
+.brain-history h3 {
+  margin-block-end: var(--rb-space-md);
+}
+
+.brain-add-knowledge,
+.brain-dreaming {
+  display: grid;
+  gap: var(--rb-space-lg);
+  min-width: 0;
+  padding: var(--rb-space-xl);
+  border-radius: var(--rb-card-radius);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default);
+  color: var(--rb-text);
+}
+
+.brain-add-knowledge-head,
+.brain-dreaming-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-add-knowledge-head p,
+.brain-dreaming-head p,
+.brain-add-knowledge-form,
+.brain-add-knowledge-owner,
+.brain-add-knowledge-receipt,
+.brain-form-error {
+  margin: 0;
+}
+
+.brain-muted {
+  color: var(--rb-muted);
+}
+
+.brain-add-knowledge-form {
+  display: grid;
+  gap: var(--rb-space-lg);
+  min-width: 0;
+}
+
+.brain-add-knowledge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-add-knowledge-owner {
+  display: flex;
+  align-items: baseline;
+  gap: var(--rb-space-sm);
+}
+
+.brain-add-knowledge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+}
+
+.brain-add-knowledge-receipt {
+  padding: var(--rb-space-md);
+  border-radius: var(--rb-radius-field);
+  background: var(--rb-teal-soft);
+  color: var(--rb-text);
+}
+
+.brain-form-error {
+  color: var(--rb-danger-text);
+}
+
+.brain-dreaming-night {
+  color: var(--rb-muted);
+  white-space: nowrap;
+}
+
+.brain-dream-list,
+.brain-dream-claims {
+  display: grid;
+  gap: var(--rb-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brain-dream-observation,
+.brain-dream-proposal {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  min-width: 0;
+  padding-block-start: var(--rb-space-sm);
+  border-block-start: 1px solid var(--rb-border);
+}
+
+.brain-dream-statement {
+  color: var(--rb-text);
+}
+
+.brain-dream-claims {
+  padding-inline-start: var(--rb-space-md);
+}
+
+.brain-dream-subhead {
+  color: var(--rb-text-body);
+}
+
+.brain-dreaming-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-md);
+}
+
+/* Add knowledge: where it will live, sources, related facts */
+.brain-add-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+}
+
+.brain-add-placement {
+  display: grid;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+  padding: var(--rb-space-lg);
+  border-radius: var(--rb-radius-field);
+  background: var(--rb-teal-soft);
+  color: var(--rb-text);
+}
+
+.brain-add-placement p {
+  margin: 0;
+}
+
+.brain-add-placement-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rb-space-sm);
+}
+
+.brain-add-placement-path {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.brain-add-note {
+  margin: 0;
+}
+
+.brain-add-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-add-file-name {
+  overflow-wrap: anywhere;
+}
+
+.brain-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: calc(-1 * var(--rb-space-3xs) / 2);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.brain-add-related {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-add-related-row {
+  display: grid;
+  gap: var(--rb-space-sm);
+}
+
+.brain-add-related-row p,
+.brain-add-related-note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.brain-replaces {
+  display: block;
+  margin-top: var(--rb-space-2xs);
+  color: var(--rb-muted);
+}
+
+.brain-retirements {
+  display: grid;
+  gap: var(--rb-space-lg);
+  min-width: 0;
+  padding: var(--rb-space-xl);
+  border-radius: var(--rb-card-radius);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default);
+  color: var(--rb-text);
+}
+
+.brain-retirements h3,
+.brain-retirements p {
+  margin: 0;
+}
+
+.brain-retirement-list {
+  display: grid;
+  gap: var(--rb-space-lg);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brain-retirement-row {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-retirement-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--rb-space-lg);
+  min-width: 0;
+}
+
+.brain-retirement-pair p {
+  overflow-wrap: anywhere;
+}
+
+.brain-dream-changes {
+  display: grid;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+}
+
+.brain-dream-changes p {
+  margin: 0;
+}
+
+.brain-dream-group {
+  display: grid;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+  padding-block-start: var(--rb-space-sm);
+  border-block-start: 1px solid var(--rb-border);
+}
+
+.brain-dream-group > summary {
+  cursor: pointer;
+  color: var(--rb-text);
+  font-weight: 600;
+}
+
+.brain-dream-group[open] > summary {
+  margin-block-end: var(--rb-space-sm);
+}
+
+.brain-dream-change {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.brain-dream-change a {
+  color: var(--rb-teal-text, var(--rb-text));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.brain-dream-decision[data-decision='waiting'] {
+  color: var(--rb-text);
+  font-weight: 600;
+}
+
+.brain-queue-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-sm) var(--rb-space-lg);
+  min-width: 0;
+}
+
+.brain-queue-count {
+  margin: 0;
+  color: var(--rb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.brain-queue-filters {
+  display: grid;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+}
+
+.brain-queue-groups,
+.brain-queue-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+}
+
+.brain-queue-groups {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rb-space-xs);
+}
+
+.brain-queue-groups-label {
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+.brain-queue-chip-row {
+  row-gap: var(--rb-space-xs);
+}
+
+.brain-queue-truncated {
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+.brain-detached-review {
+  min-width: 0;
+}
+
+/* N2: a proposal a person can read and decide on. */
+
+.brain-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-xs);
+  min-width: 0;
+}
+
+.brain-proposal-kind,
+.brain-proposal-summary,
+.brain-proposal-origin,
+.brain-final-note {
+  min-width: 0;
+  margin: 0;
+}
+
+.brain-proposal-origin,
+.brain-final-note {
+  color: var(--rb-muted);
+}
+
+.brain-proposal-facts,
+.brain-fact-list,
+.brain-fact {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  min-width: 0;
+}
+
+.brain-proposal-facts {
+  gap: var(--rb-space-sm);
+}
+
+.brain-proposal-facts-label,
+.brain-fact-source {
+  color: var(--rb-muted);
+}
+
+.brain-fact-list {
+  gap: var(--rb-space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brain-fact p {
+  margin: 0;
+}
+
+.brain-fact-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-xs);
+}
+
+/* The proposal body, rendered from the reader's own parser instead of a <pre> of markdown. */
+.brain-proposal-body {
+  display: grid;
+  gap: var(--rb-space-sm);
+  min-width: 0;
+  color: var(--rb-text-body);
+  overflow-wrap: anywhere;
+}
+
+.brain-proposal-body > * {
+  min-width: 0;
+  margin: 0;
+}
+
+.brain-proposal-body .wiki-md-list {
+  margin: 0;
+  padding-inline-start: var(--rb-space-xl);
+}
+
+/*
+ * A named page reference. The reviewed page says [[Page name]] and the reader links it; a proposal
+ * has no resolved link set to point at, so the card names the page in text -- never brackets, never
+ * a claim that the link is broken.
+ */
+.brain-inline-reference {
+  color: var(--rb-teal-text);
+  border-block-end: 1px dotted var(--rb-border-strong);
+}
+
+/* An edit's change, compared where it happened: added words marked, removed words struck through. */
+.brain-comparison {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brain-comparison-line {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  color: var(--rb-text-body);
+  overflow-wrap: anywhere;
+}
+
+.brain-mark-added {
+  background: var(--rb-success-soft);
+  color: var(--rb-success-text);
+  text-decoration: none;
+}
+
+.brain-mark-removed {
+  background: var(--rb-danger-soft);
+  color: var(--rb-danger-text);
+}
+
+/* Everything an administrator asks for: one click away, closed by default. */
+.brain-admin-details {
+  display: grid;
+  gap: var(--rb-space-md);
+  min-width: 0;
+  padding: var(--rb-space-lg);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default);
+}
+
+.brain-admin-details > summary {
+  color: var(--rb-muted);
+  cursor: pointer;
+}
+
+.brain-admin-details[open] > summary {
+  margin-block-end: var(--rb-space-md);
+}
+
+/*
+ * The decision bar stays in reach of a long page: sticky to the bottom of whatever scrolls. Above
+ * 768px that is this pane (H1); below it .knowledge-page is height:auto and .scrl scrolls, so the
+ * same rule pins to that scroller instead. It keeps its own row in the card's grid, so scrolled to
+ * the end no content sits underneath it, and the opaque surface stops text passing behind it.
+ */
+.brain-final-action {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--rb-surface);
+  border-block-start: 1px solid var(--rb-border);
+  box-shadow: var(--rb-elev-raised);
+}
+
+.brain-final-consequence {
+  min-width: 0;
+  margin: 0;
+}
+
+.brain-final-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--rb-space-sm);
+}
+
+/*
+ * The helper starts under the accept sentence, at the bar's inline start, because the floating
+ * Ask Aria launcher owns the bottom-right corner of the viewport. Measured on the local mock
+ * stack at 1280x800: the launcher occupies x 1132-1260 by y 728-780, the right-aligned helper's
+ * text occupied x 1002-1192 by y 727-742 -- underneath it and unreadable; start-aligned the same
+ * text sits at x 160-350 and is clear of it. Only the helper moves: the buttons keep their inline
+ * end, and the narrow bar already read from the start.
+ */
+.brain-final-note {
+  text-align: start;
+}
+
+@media (max-width: 480px) {
+  .brain-final-buttons {
+    flex-direction: column-reverse;
+  }
+
+  .brain-final-buttons > * {
+    width: 100%;
+  }
+}
+
+/* ── Accept all: the confirmation, the run and its receipt ────────────────────
+ * The dialog is the design system's Modal: it supplies the backdrop, the
+ * role/aria-modal, the focus trap and Escape. These rules add the group rows,
+ * the progress block and the action row, and they stack below 480px.
+ */
+.brain-bulk-title {
+  margin: 0;
+  padding: var(--rb-space-xl) var(--rb-space-xl) var(--rb-space-sm);
+  color: var(--rb-text);
+}
+
+.brain-bulk-confirm,
+.brain-bulk-progress,
+.brain-bulk-done {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+  min-width: 0;
+}
+
+.brain-bulk-confirm p,
+.brain-bulk-progress p,
+.brain-bulk-done p {
+  margin: 0;
+}
+
+.brain-bulk-scope {
+  color: var(--rb-muted);
+}
+
+.brain-bulk-groups-label {
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+/* One row per group: the checkbox's own label is the group name and its
+ * description carries that group's waiting count, so the row needs no
+ * second column and no tabular primitive. */
+.brain-bulk-groups {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brain-bulk-group {
+  padding-block: var(--rb-space-xs);
+  border-block-start: 1px solid var(--rb-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.brain-bulk-note {
+  color: var(--rb-muted);
+}
+
+.brain-bulk-progress [role='progressbar'] {
+  margin-block: var(--rb-space-2xs);
+}
+
+.brain-bulk-failed {
+  margin: 0;
+  padding-inline-start: var(--rb-space-lg);
+  max-height: 180px;
+  overflow-y: auto;
+  color: var(--rb-text-body);
+}
+
+.brain-bulk-failed li {
+  margin-block-end: var(--rb-space-2xs);
+}
+
+.brain-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--rb-space-sm);
+  padding: 0 var(--rb-space-xl) var(--rb-space-xl);
+}
+
+@media (max-width: 480px) {
+  .brain-bulk-actions {
+    flex-direction: column-reverse;
+  }
+
+  .brain-bulk-actions > * {
+    width: 100%;
+  }
+}

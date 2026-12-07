@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context"
+      ],
+      "properties": {
+        "context": {
+          "$ref": "common.v1.schema.json#/$defs/RequestContext"
+        },
+        "as_of": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "window_receipt_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "finding": {
+          "additionalProperties": false,
+          "description": "Model proposes prose and references; it cannot assign counts or authority.",
+          "properties": {
+            "schema_version": {
+              "const": "finding.v1",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "observation",
+                "hypothesis",
+                "pattern",
+                "insight"
+              ],
+              "title": "Kind",
+              "type": "string"
+            },
+            "statement": {
+              "maxLength": 4000,
+              "minLength": 1,
+              "title": "Statement",
+              "type": "string"
+            },
+            "supporting_input_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "title": "Supporting Input Ids",
+              "type": "array"
+            },
+            "opposing_input_ids": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 100,
+              "title": "Opposing Input Ids",
+              "type": "array"
+            },
+            "unknowns": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 20,
+              "title": "Unknowns",
+              "type": "array"
+            },
+            "proposed_next_step": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "title": "Proposed Next Step",
+              "type": "string"
+            }
+          },
+          "required": [
+            "schema_version",
+            "kind",
+            "statement",
+            "supporting_input_ids",
+            "opposing_input_ids",
+            "unknowns",
+            "proposed_next_step"
+          ],
+          "title": "ReflectionFinding",
+          "type": "object"
+        },
+        "derivation_manifest": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "as_of"
+          ],
+          "not": {
+            "required": [
+              "finding"
+            ]
+          }
+        },
+        {
+          "required": [
+            "window_receipt_id",
+            "finding",
+            "derivation_manifest",
+            "idempotency_key"
+          ],
+          "not": {
+            "required": [
+              "as_of"
+            ]
+          }
+        },
+        {
+          "required": [
+            "idempotency_key"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "finding"
+                ]
+              },
+              {
+                "required": [
+                  "as_of"
+                ]
+              },
+              {
+                "required": [
+                  "window_receipt_id"
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "Result": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schema_version",
+            "as_of",
+            "window_start",
+            "inputs",
+            "input_hash",
+            "coverage",
+            "activates_knowledge",
+            "receipt"
+          ],
+          "properties": {
+            "schema_version": {
+              "const": "reflection_window.v1"
+            },
+            "as_of": {
+              "type": "string",
+              "minLength": 1
+            },
+            "window_start": {
+              "type": "string",
+              "minLength": 1
+            },
+            "inputs": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "type": "object"
+              }
+            },
+            "input_hash": {
+              "type": "string",
+              "minLength": 1
+            },
+            "coverage": {
+              "type": "object"
+            },
+            "activates_knowledge": {
+              "const": false
+            },
+            "receipt": {
+              "$ref": "common.v1.schema.json#/$defs/ReceiptRef"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidate_id",
+            "candidate_hash",
+            "evidence_hash",
+            "derivation_hash",
+            "activates_knowledge",
+            "receipt"
+          ],
+          "properties": {
+            "candidate_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "candidate_hash": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence_hash": {
+              "type": "string",
+              "minLength": 1
+            },
+            "derivation_hash": {
+              "type": "string",
+              "minLength": 1
+            },
+            "activates_knowledge": {
+              "const": false
+            },
+            "receipt": {
+              "$ref": "common.v1.schema.json#/$defs/ReceiptRef"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "candidate_id",
+            "activates_knowledge",
+            "receipt"
+          ],
+          "properties": {
+            "candidate_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "activates_knowledge": {
+              "const": false
+            },
+            "receipt": {
+              "$ref": "common.v1.schema.json#/$defs/ReceiptRef"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.reflection.v1.schema.json"
+}

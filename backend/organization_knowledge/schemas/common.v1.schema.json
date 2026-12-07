@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/common.v1.schema.json",
+  "$defs": {
+    "RequestContext": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["organization_id", "actor_id", "permission_scope", "purpose", "request_id"],
+      "properties": {
+        "organization_id": {"type": "string", "format": "uuid"},
+        "actor_id": {"type": "string", "minLength": 1},
+        "permission_scope": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+        "purpose": {"type": "string", "minLength": 1},
+        "request_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "EvidenceRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence_id", "source_type", "source_ref", "observed_at"],
+      "properties": {
+        "evidence_id": {"type": "string", "format": "uuid"},
+        "source_type": {"type": "string", "minLength": 1},
+        "source_ref": {"type": "string", "minLength": 1},
+        "observed_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "ReceiptRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["receipt_id", "request_id"],
+      "properties": {
+        "receipt_id": {"type": "string", "format": "uuid"},
+        "request_id": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

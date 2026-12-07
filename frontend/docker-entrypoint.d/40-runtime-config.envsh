@@ -1,0 +1,12 @@
+#!/bin/sh
+# Render the nginx template before the server starts.
+#
+# Sourced by the nginx image entrypoint (a `*.envsh`, so its variables persist
+# into the process that starts nginx). `API_PROXY_TARGET` is the only value
+# substituted; nginx's own $variables are left alone. The default is the compose
+# service name, so the image works with the product compose file as-is.
+set -eu
+: "${API_PROXY_TARGET:=http://api:8000}"
+export API_PROXY_TARGET
+echo "nginx: proxying /api/ to ${API_PROXY_TARGET}"
+envsubst '${API_PROXY_TARGET}' < /etc/nginx/nginx.conf.template > /etc/nginx/nginx.conf

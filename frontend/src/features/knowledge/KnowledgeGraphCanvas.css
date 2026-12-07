@@ -1,0 +1,339 @@
+.knowledge-graph {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--rb-bg);
+}
+.knowledge-graph-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  gap: var(--rb-space-lg);
+  padding-inline: var(--rb-space-xl);
+  padding-block: var(--rb-space-sm);
+}
+.knowledge-graph-nav p {
+  margin: 0;
+  color: var(--rb-muted);
+}
+.knowledge-graph-nav strong {
+  color: var(--rb-text-body);
+}
+.knowledge-graph-viewport {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--rb-space-2xl) * 9);
+  flex: 1;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  cursor: grab;
+  touch-action: none;
+}
+.knowledge-graph-viewport:active {
+  cursor: grabbing;
+}
+.knowledge-graph-viewport:focus-visible {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: calc(2px * -1);
+}
+.knowledge-graph-board {
+  position: relative;
+  flex: none;
+  isolation: isolate;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.knowledge-graph-edges {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.knowledge-graph-edge-path {
+  fill: none;
+  stroke: var(--rb-border-strong);
+  stroke-width: 1.5;
+}
+.knowledge-graph-edge.is-active .knowledge-graph-edge-path {
+  stroke: var(--rb-teal);
+  stroke-width: 2;
+}
+.knowledge-graph-edge.is-muted {
+  opacity: 0.4;
+}
+.knowledge-graph-arrow {
+  fill: var(--rb-border-strong);
+}
+.knowledge-graph-edge-label text {
+  fill: var(--rb-muted);
+  pointer-events: none;
+}
+.knowledge-graph-edge-label-bg {
+  fill: var(--rb-surface);
+  stroke: var(--rb-border);
+  stroke-width: 1;
+}
+.knowledge-graph-group {
+  position: absolute;
+  border: 1px solid var(--rb-border-soft);
+  border-top-width: 3px;
+  border-top-style: solid;
+  border-radius: var(--rb-radius-tile);
+  background: var(--rb-surface-muted);
+}
+.knowledge-graph-group.is-selected {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: var(--rb-space-sm);
+}
+.knowledge-graph-group-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-sm);
+  padding-inline: var(--rb-space-md);
+  padding-block: var(--rb-space-sm);
+  color: var(--rb-muted);
+}
+.knowledge-graph-group-heading > span:last-child {
+  margin-inline-start: auto;
+}
+.knowledge-graph-node {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rb-space-sm);
+  overflow: hidden;
+  padding: var(--rb-space-sm) var(--rb-space-md) var(--rb-space-sm) var(--rb-space-md);
+  border: 0;
+  border-radius: var(--rb-radius-control);
+  color: var(--rb-text);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default), var(--rb-elev-raised);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    box-shadow var(--rb-motion-control) var(--rb-motion-ease),
+    background-color var(--rb-motion-control) var(--rb-motion-ease);
+}
+.knowledge-graph-node-accent {
+  flex: none;
+  width: 3px;
+  align-self: stretch;
+  border-radius: var(--rb-radius-pill);
+}
+.knowledge-graph-node-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--rb-space-2xs);
+}
+.knowledge-graph-node-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.knowledge-graph-node-meta {
+  color: var(--rb-muted);
+}
+.knowledge-graph-node.is-related {
+  box-shadow: var(--rb-ring-active), var(--rb-elev-raised);
+}
+.knowledge-graph-node.is-selected {
+  background: var(--rb-teal-soft);
+  box-shadow: var(--rb-ring-active);
+}
+.knowledge-graph-node.is-muted {
+  background: var(--rb-surface-muted);
+  box-shadow: var(--rb-ring-default);
+}
+.knowledge-graph-list {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--rb-space-xl);
+  padding: var(--rb-space-lg) var(--rb-space-xl);
+  overflow: auto;
+}
+.knowledge-graph-rail {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--rb-space-xl);
+  padding-inline: var(--rb-space-xl);
+  padding-block-start: var(--rb-space-md);
+  padding-block-end: calc(var(--rb-space-2xl) * 2);
+  border-inline-start: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+  overflow: auto;
+}
+.knowledge-graph-rail :is(h3, h4, p) {
+  margin: 0;
+}
+.knowledge-graph-rail :is(p, blockquote) {
+  color: var(--rb-muted);
+}
+.knowledge-graph-chain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+}
+.knowledge-graph-chain ol {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.knowledge-graph-chain-step {
+  position: relative;
+  display: flex;
+  gap: var(--rb-space-md);
+  padding-block: var(--rb-space-sm);
+}
+.knowledge-graph-chain-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--rb-space-3xl) - var(--rb-space-sm));
+  bottom: calc(var(--rb-space-sm) * -1);
+  left: calc(var(--rb-space-md) - 1px);
+  width: 2px;
+  background: var(--rb-border);
+}
+.knowledge-graph-chain-marker {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--rb-space-2xl);
+  height: var(--rb-space-2xl);
+  border-radius: var(--rb-radius-pill);
+  color: var(--rb-teal-text);
+  background: var(--rb-teal-soft);
+}
+.knowledge-graph-chain-step.is-empty .knowledge-graph-chain-marker {
+  color: var(--rb-muted);
+  background: var(--rb-surface-muted);
+}
+.knowledge-graph-chain-step > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--rb-space-2xs);
+}
+.knowledge-graph-chain-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm);
+}
+.knowledge-graph-connections,
+.knowledge-graph-unconnected {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+}
+.knowledge-graph-connections .knowledge-card-heading {
+  flex-direction: row;
+  align-items: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .knowledge-graph-node:hover {
+    box-shadow: var(--rb-ring-active), var(--rb-elev-raised);
+  }
+}
+
+.knowledge-zoom-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-sm);
+}
+.knowledge-map-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  min-height: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  padding-inline: var(--rb-space-sm);
+  padding-block: var(--rb-space-sm);
+  border: 0;
+  border-radius: var(--rb-radius-control);
+  color: var(--rb-text-body);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-ring-default);
+  cursor: pointer;
+}
+.knowledge-map-control:disabled {
+  color: var(--rb-muted);
+  background: var(--rb-surface-muted);
+  box-shadow: none;
+  cursor: default;
+}
+.knowledge-reset {
+  padding-inline: var(--rb-space-md);
+}
+.knowledge-inspector-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rb-space-sm);
+}
+.knowledge-inspector-heading p {
+  color: var(--rb-muted);
+  text-transform: uppercase;
+}
+.knowledge-selection-summary,
+.knowledge-selection-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+}
+.knowledge-selection-summary h3 {
+  overflow-wrap: anywhere;
+}
+.knowledge-selection-evidence blockquote {
+  margin: 0;
+  padding-inline-start: var(--rb-space-md);
+  border-inline-start: 2px solid var(--rb-border);
+}
+.knowledge-map-page-note {
+  color: var(--rb-muted);
+}
+.knowledge-connection-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm);
+  padding-block: var(--rb-space-md);
+  padding-inline: 0;
+  border: 0;
+  border-bottom: 1px solid var(--rb-border);
+  border-radius: 0;
+  color: var(--rb-text-body);
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+.knowledge-connection-type {
+  color: var(--rb-teal-text);
+}
+.knowledge-connection-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rb-space-sm);
+  color: var(--rb-muted);
+}

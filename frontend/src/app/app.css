@@ -1,0 +1,175 @@
+/**
+ * Binah product shell.
+ *
+ * The only chrome this product adds: a 68px header, a main element that publishes
+ * the gutter contract `KnowledgeWorkspace.css` was measured against, and the boot
+ * / session-failure frames. Everything inside main belongs to the extracted
+ * Knowledge surfaces and their own stylesheets.
+ */
+
+.binah-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--rb-bg);
+}
+
+.binah-chrome {
+  display: flex;
+  flex: 0 0 68px;
+  align-items: center;
+  gap: var(--rb-space-xl);
+  padding-inline: var(--rb-space-xl);
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+}
+
+.binah-chrome__brand {
+  color: var(--rb-text);
+  font-size: var(--rb-text-lg);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.binah-chrome__nav {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  gap: var(--rb-space-sm);
+}
+
+.binah-chrome__nav-link {
+  padding: var(--rb-space-2xs) var(--rb-space-sm);
+  border-radius: var(--rb-radius-sm);
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.binah-chrome__nav-link:hover {
+  background: var(--rb-surface-muted);
+  color: var(--rb-text);
+}
+
+.binah-chrome__nav-link[aria-current='page'] {
+  background: var(--rb-teal-soft);
+  color: var(--rb-teal-text);
+}
+
+.binah-chrome__account {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--rb-space-md);
+  min-width: 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+}
+
+.binah-chrome__org {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--rb-text-body);
+  font-weight: 600;
+}
+
+.binah-chrome__user {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.binah-chrome__signout {
+  padding: var(--rb-space-2xs) var(--rb-space-sm);
+  border: 0;
+  border-radius: var(--rb-radius-sm);
+  background: transparent;
+  color: var(--rb-teal-text);
+  font-size: var(--rb-text-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.binah-chrome__signout:hover {
+  background: var(--rb-teal-soft);
+}
+
+.binah-chrome__signout:focus-visible {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: 2px;
+}
+
+.binah-chrome__error {
+  margin: 0;
+  padding: var(--rb-space-xs) var(--rb-space-xl);
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-orange-soft);
+  color: var(--rb-danger-text);
+  font-size: var(--rb-text-xs);
+}
+
+.binah-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--rb-main-gutter, var(--rb-space-2xl));
+  padding-block-end: var(--rb-main-gutter-bottom, calc(var(--rb-space-2xl) * 3));
+}
+
+.binah-boot {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rb-space-2xl);
+  background: var(--rb-bg);
+  color: var(--rb-muted);
+}
+
+.binah-boot__panel {
+  display: grid;
+  gap: var(--rb-space-md);
+  max-width: 46ch;
+  padding: var(--rb-space-xl);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-panel);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-shadow-card);
+}
+
+.binah-boot__panel h1,
+.binah-boot__panel p {
+  margin: 0;
+}
+
+.binah-boot__panel p {
+  color: var(--rb-text-body);
+}
+
+/* Compact: the operator's own name yields to the tenant, because the tenant is
+   the readback an operator has to be able to check before acting. */
+@media (max-width: 899px) {
+  .binah-chrome {
+    gap: var(--rb-space-md);
+    padding-inline: var(--rb-space-lg);
+  }
+
+  .binah-chrome__user {
+    display: none;
+  }
+
+  .binah-chrome__org {
+    max-width: 14ch;
+  }
+}
+
+@media (max-width: 640px) {
+  .binah-chrome { flex-wrap: wrap; padding-block: var(--rb-space-sm); }
+  .binah-chrome__account { margin-left: auto; }
+  .binah-chrome__nav { order: 1; flex-basis: 100%; }
+}

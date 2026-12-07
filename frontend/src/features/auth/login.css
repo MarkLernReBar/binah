@@ -1,0 +1,52 @@
+/**
+ * Sign-in surface. Centred card on the product background; no chrome, so an
+ * unauthenticated visitor never sees the signed-in frame.
+ */
+.binah-login {
+  display: flex;
+  min-height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding: var(--rb-space-2xl);
+  background: var(--rb-bg);
+}
+
+.binah-login__panel {
+  display: grid;
+  gap: var(--rb-space-xl);
+  width: 100%;
+  max-width: 42ch;
+  padding: var(--rb-space-2xl);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-panel);
+  background: var(--rb-surface);
+  box-shadow: var(--rb-shadow-card);
+}
+
+.binah-login__header {
+  display: grid;
+  gap: var(--rb-space-2xs);
+}
+
+.binah-login__header h1,
+.binah-login__header p {
+  margin: 0;
+}
+
+.binah-login__copy {
+  color: var(--rb-muted);
+}
+
+.binah-login__form {
+  display: grid;
+  gap: var(--rb-space-lg);
+}
+
+.binah-login__error {
+  margin: 0;
+  padding: var(--rb-space-xs) var(--rb-space-sm);
+  border-radius: var(--rb-radius-sm);
+  background: var(--rb-orange-soft);
+  color: var(--rb-danger-text);
+  font-size: var(--rb-text-xs);
+}

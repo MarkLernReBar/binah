@@ -1,0 +1,1004 @@
+@import './KnowledgeManagement.css';
+
+.knowledge-page {
+  --knowledge-sidebar-width: 380px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: calc(100% + (var(--rb-main-gutter, var(--rb-space-2xl)) * 2));
+  height: calc(100dvh - 68px);
+  /*
+   * AppShell publishes the gutter its main pads with: --rb-main-gutter (32px, or 16px in
+   * compact navigation) on top and sides, and --rb-main-gutter-bottom on the bottom (96px
+   * on desktop, the same 16px as the sides when compact). The page gives back exactly that
+   * padding, so it fills main's content box at every width. A fixed 32px margin was right
+   * only on desktop: at 807px compact it shifted the page 16px left and past the right edge.
+   * Giving back the full bottom padding keeps the page's flow contribution equal to main's
+   * content box (scrollHeight == clientHeight); every Knowledge pane scrolls itself, so
+   * shorter viewports get shorter panes, not an outer band.
+   */
+  margin: calc(var(--rb-main-gutter, var(--rb-space-2xl)) * -1);
+  margin-block-end: calc(var(--rb-main-gutter-bottom, calc(var(--rb-space-2xl) * 3)) * -1);
+  color: var(--rb-text);
+  background: var(--rb-surface-muted);
+  overflow: hidden;
+}
+
+.knowledge-page-actions {
+  display: flex;
+  gap: var(--rb-space-sm);
+  align-items: center;
+}
+
+.knowledge-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rb-space-xl);
+  flex: 0 0 96px;
+  padding: var(--rb-space-lg) var(--rb-space-xl);
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+}
+
+.knowledge-page-header h1 {
+  margin: var(--rb-space-3xs) 0;
+}
+
+.knowledge-management-title {
+  display: grid;
+  gap: var(--rb-space-2xs);
+}
+
+.knowledge-management-title > * {
+  margin: 0;
+}
+
+.knowledge-page-header p:last-child {
+  margin: 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-sm);
+}
+
+.knowledge-page-header > span {
+  flex: 0 0 auto;
+  padding: var(--rb-space-xs) var(--rb-space-sm);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-pill);
+  color: var(--rb-muted);
+  background: var(--rb-surface-muted);
+  font-size: var(--rb-text-xs);
+}
+
+.knowledge-section-nav {
+  flex: 0 0 52px;
+  min-width: 0;
+  padding-inline: var(--rb-space-xl);
+  background: var(--rb-surface);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.knowledge-section-nav > .rb-tabs {
+  min-width: max-content;
+}
+
+.knowledge-work-area {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.knowledge-overline {
+  margin: 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-2xs);
+  line-height: var(--rb-leading-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.knowledge-chain-history {
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-lg);
+  background: var(--rb-surface);
+}
+
+.knowledge-source-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  color: var(--rb-teal-text);
+  background: var(--rb-teal-soft);
+  border-radius: var(--rb-radius-control-sm);
+}
+
+/* Belief chain (demo:1000-1012): one bordered column, a kind-coloured left rule per step. */
+
+.knowledge-chain-frame {
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-lg);
+  background: var(--rb-surface);
+  overflow: hidden;
+}
+
+.knowledge-chain {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.knowledge-chain-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rb-space-md);
+  padding: var(--rb-space-md) calc(var(--rb-space-md) + var(--rb-space-3xs));
+  border-bottom: 1px solid var(--rb-border-soft);
+  border-left: 3px solid var(--rb-border);
+}
+
+.knowledge-chain-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: var(--rb-radius-full);
+  background: var(--rb-surface-muted);
+  color: var(--rb-muted);
+  font-size: var(--rb-text-2xs);
+  font-weight: 700;
+}
+
+.knowledge-chain-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.knowledge-chain-kind {
+  margin: 0;
+  font-size: var(--rb-text-2xs);
+  line-height: var(--rb-leading-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.knowledge-chain-title {
+  display: block;
+  margin: var(--rb-space-3xs) 0;
+  color: var(--rb-text);
+  font-size: var(--rb-text-base);
+  line-height: var(--rb-leading-base);
+  font-weight: 600;
+}
+
+.knowledge-chain-detail {
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+}
+
+.knowledge-chain-detail p,
+.knowledge-chain-detail blockquote {
+  margin: 0;
+}
+
+.knowledge-chain-detail small {
+  display: block;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+}
+
+.knowledge-chain-detail .knowledge-evidence-list {
+  margin-top: var(--rb-space-sm);
+}
+
+.knowledge-chain-actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--rb-space-3xs);
+}
+
+.knowledge-chain-record-link {
+  margin-top: var(--rb-space-3xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--rb-radius-compact);
+  background: transparent;
+  color: var(--rb-teal-text);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.knowledge-chain-step.is-evidence {
+  border-left-color: var(--rb-info);
+}
+
+.knowledge-chain-step.is-evidence .knowledge-chain-kind {
+  color: var(--rb-info);
+}
+
+.knowledge-chain-step.is-fact {
+  border-left-color: var(--rb-teal);
+}
+
+.knowledge-chain-step.is-fact .knowledge-chain-kind {
+  color: var(--rb-teal-text);
+}
+
+.knowledge-chain-step.is-action {
+  border-left-color: var(--rb-ai);
+}
+
+.knowledge-chain-step.is-action .knowledge-chain-kind {
+  color: var(--rb-ai);
+}
+
+.knowledge-chain-step.is-outcome {
+  border-left-color: var(--rb-warning);
+}
+
+.knowledge-chain-step.is-outcome .knowledge-chain-kind {
+  color: var(--rb-warning-text);
+}
+
+.knowledge-chain-loop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--rb-space-sm);
+  margin: 0;
+  padding: calc(var(--rb-space-sm) + var(--rb-space-3xs))
+    calc(var(--rb-space-md) + var(--rb-space-3xs));
+  background: var(--rb-teal-soft);
+  color: var(--rb-teal-text);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+}
+
+.knowledge-chain-loop svg {
+  flex: none;
+  margin-top: var(--rb-space-3xs);
+}
+
+.knowledge-record-header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--rb-space-sm);
+  padding: var(--rb-space-lg) calc(var(--rb-space-lg) + var(--rb-space-3xs));
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.knowledge-record-header h2 {
+  margin: 0;
+  color: var(--rb-text);
+  font-size: var(--rb-text-lg);
+  line-height: var(--rb-leading-lg);
+}
+
+.knowledge-record-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--rb-radius-xs);
+  background: transparent;
+  color: var(--rb-muted);
+  cursor: pointer;
+}
+
+.knowledge-record-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+  padding: var(--rb-space-lg) calc(var(--rb-space-lg) + var(--rb-space-3xs));
+}
+
+.knowledge-record-footer {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: var(--rb-space-sm);
+  padding: var(--rb-space-md) calc(var(--rb-space-lg) + var(--rb-space-3xs));
+  border-top: 1px solid var(--rb-border);
+}
+
+.knowledge-record-lead {
+  color: var(--rb-text);
+  font-size: var(--rb-text-base);
+  line-height: var(--rb-leading-base);
+}
+
+.knowledge-record-quote {
+  margin: 0;
+  padding: var(--rb-space-md);
+  border-left: 3px solid var(--rb-info);
+  border-radius: var(--rb-radius-compact);
+  background: var(--rb-surface-muted);
+  color: var(--rb-text);
+  font-size: var(--rb-text-base);
+  line-height: var(--rb-leading-base);
+}
+
+.knowledge-record-facts {
+  display: grid;
+  gap: var(--rb-space-sm);
+  margin: 0;
+}
+
+.knowledge-record-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--rb-space-md);
+}
+
+.knowledge-record-facts dt {
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+}
+
+.knowledge-record-facts dd {
+  margin: 0;
+  color: var(--rb-text);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+}
+
+.knowledge-record-versions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.knowledge-record-versions li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-3xs);
+  padding-bottom: var(--rb-space-md);
+  border-bottom: 1px solid var(--rb-border-soft);
+}
+
+.knowledge-record-versions span {
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+}
+
+.knowledge-record-versions strong {
+  color: var(--rb-text);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+  font-weight: 600;
+}
+
+.knowledge-record-note {
+  margin: 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+}
+
+@media (pointer: coarse) {
+  .knowledge-chain-record-link,
+  .knowledge-record-close {
+    min-inline-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+    min-block-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .knowledge-chain-record-link:hover {
+    text-decoration: underline;
+  }
+  .knowledge-record-close:hover {
+    background: var(--rb-surface-muted);
+    color: var(--rb-text);
+  }
+}
+
+.knowledge-chain-history {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--rb-space-xl);
+  margin-top: var(--rb-space-xl);
+  padding: var(--rb-space-lg);
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+}
+
+.knowledge-chain-history > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--rb-space-xs);
+}
+
+.knowledge-claim-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-xl);
+}
+
+.knowledge-source-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.knowledge-evidence-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-surface);
+  overflow: hidden;
+}
+
+.knowledge-evidence-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--rb-space-md);
+  padding: var(--rb-space-md);
+}
+
+.knowledge-evidence-row + .knowledge-evidence-row {
+  border-top: 1px solid var(--rb-border);
+}
+
+.knowledge-evidence-row p {
+  margin: var(--rb-space-3xs) 0 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+}
+
+.knowledge-evidence-row blockquote {
+  margin: var(--rb-space-sm) 0 0;
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-sm);
+  font-style: normal;
+}
+
+.knowledge-evidence-row > span:last-child {
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+}
+
+@media (max-width: 1100px) {
+  .knowledge-page {
+    --knowledge-sidebar-width: 330px;
+  }
+}
+
+@media (max-width: 768px) {
+  .knowledge-page {
+    width: calc(100% + (var(--rb-main-gutter, var(--rb-space-lg)) * 2));
+    height: auto;
+    min-height: calc(100dvh - 60px);
+    margin: calc(var(--rb-main-gutter, var(--rb-space-lg)) * -1);
+    overflow: visible;
+  }
+  .knowledge-page-header {
+    align-items: flex-start;
+    flex: none;
+    min-height: 116px;
+    padding: var(--rb-space-lg);
+  }
+  .knowledge-page-header > span {
+    display: none;
+  }
+  .knowledge-page-header h1 {
+    max-width: 100%;
+  }
+  .knowledge-section-nav {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    padding-inline: var(--rb-space-lg);
+  }
+}
+
+@media (max-width: 480px) {
+  .knowledge-evidence-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .knowledge-evidence-row > span:last-child {
+    grid-column: 2;
+  }
+  .knowledge-page-header p:last-child {
+    max-width: 310px;
+  }
+}
+
+@media (min-width: 769px) {
+  @container rb-main (max-width: 700px) {
+    .knowledge-work-area {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+}
+
+.knowledge-loading {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.knowledge-loading {
+  display: flex;
+  box-sizing: border-box;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--rb-space-xl);
+  padding: var(--rb-space-xl);
+}
+
+.knowledge-loading-title {
+  width: 340px;
+  max-width: 100%;
+}
+
+.knowledge-loading-copy {
+  width: 580px;
+  max-width: 100%;
+}
+
+.knowledge-muted {
+  margin: var(--rb-space-3xs) 0 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+}
+
+.knowledge-card-heading,
+.knowledge-detail-header,
+.knowledge-actions,
+.knowledge-toolbar,
+.knowledge-lens-receipt,
+.knowledge-source-name {
+  display: flex;
+  align-items: center;
+}
+
+.knowledge-card-heading,
+.knowledge-detail-header {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--rb-space-lg);
+}
+
+.knowledge-card-heading h2,
+.knowledge-detail-header h2 {
+  margin: var(--rb-space-2xs) 0 0;
+}
+
+.knowledge-card-heading h2:not(.rb-type-title-sm),
+.knowledge-detail-header h2:not(.rb-type-title-sm) {
+  font-size: var(--rb-text-lg);
+  line-height: var(--rb-leading-lg);
+}
+
+.knowledge-review-entry {
+  padding: var(--rb-space-lg) var(--rb-space-xl) 0;
+}
+
+.knowledge-toolbar {
+  flex-shrink: 0;
+  min-width: 0;
+  height: 60px;
+  gap: var(--rb-space-md);
+  padding: 0 var(--rb-space-xl);
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+}
+
+.knowledge-search {
+  position: relative;
+  flex: 0 1 360px;
+}
+
+.knowledge-search input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.knowledge-search-clear {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: var(--rb-space-3xs);
+  margin-block: auto;
+}
+
+.knowledge-toolbar-spacer {
+  flex: 1;
+}
+
+.knowledge-search-submit {
+  display: none;
+}
+
+.knowledge-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+  margin-top: var(--rb-space-sm);
+}
+
+.knowledge-profile-layout.is-list .knowledge-profile-list > .knowledge-card-heading {
+  padding-inline: var(--rb-space-xl);
+  background: var(--rb-surface);
+}
+
+.knowledge-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-xs);
+}
+
+.knowledge-scope-chip {
+  padding: var(--rb-space-3xs) calc(var(--rb-space-xs) + var(--rb-space-3xs) / 2);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-pill);
+  background: var(--rb-surface-muted);
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-sm);
+}
+
+.knowledge-profile-list > .knowledge-card-heading,
+.knowledge-review-list > .knowledge-card-heading {
+  min-height: 56px;
+  padding: var(--rb-space-sm) var(--rb-space-xl);
+  border-bottom: 1px solid var(--rb-border);
+}
+
+.knowledge-actions {
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+}
+
+.knowledge-inline-receipt {
+  margin: 0;
+  padding: var(--rb-space-md);
+  border-inline-start: 3px solid var(--rb-success-text);
+  color: var(--rb-success-text);
+  background: var(--rb-success-soft);
+  font-size: var(--rb-text-sm);
+}
+
+.knowledge-sources > .knowledge-card-heading {
+  min-height: 56px;
+  margin-inline: calc(var(--rb-space-xl) * -1);
+  padding: 0 var(--rb-space-xl);
+  border-bottom: 1px solid var(--rb-border);
+  background: var(--rb-surface);
+}
+
+.knowledge-scope-chip {
+  padding: var(--rb-space-xs) var(--rb-space-sm);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-control-sm);
+  color: var(--rb-text-body);
+  background: var(--rb-surface);
+  font-size: var(--rb-text-xs);
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .knowledge-review-entry {
+    padding-inline: var(--rb-space-lg);
+  }
+  .knowledge-metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    height: auto;
+    padding: var(--rb-space-sm);
+  }
+  .knowledge-metric-grid > div {
+    min-height: 104px;
+    padding: var(--rb-space-md);
+    border: 1px solid var(--rb-border);
+  }
+  .knowledge-toolbar {
+    height: auto;
+    min-height: 60px;
+    flex-wrap: wrap;
+    padding-block: var(--rb-space-sm);
+  }
+  .knowledge-search,
+  .knowledge-profile-select {
+    flex: 1 1 100%;
+  }
+  .knowledge-search .rb-field {
+    height: 44px !important;
+  }
+  .knowledge-toolbar-spacer {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .knowledge-card-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--rb-space-sm);
+  }
+  .knowledge-card-heading > button {
+    align-self: flex-start;
+  }
+  .knowledge-metric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .knowledge-dimension-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.knowledge-page-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-md);
+  justify-content: space-between;
+  margin-block-start: var(--rb-space-md);
+}
+
+.knowledge-explore > .knowledge-page-controls,
+.knowledge-compare-results > .knowledge-page-controls {
+  flex: 0 0 auto;
+  padding-inline: var(--rb-space-xl);
+  padding-block-end: calc(var(--rb-space-2xl) * 3 + env(safe-area-inset-bottom));
+}
+
+.knowledge-page-controls p {
+  color: var(--rb-muted);
+  margin: 0;
+}
+
+.knowledge-page-controls > div,
+.knowledge-compare-controls {
+  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+}
+
+@media (min-width: 769px) {
+  @container rb-main (max-width: 700px) {
+    .knowledge-metric-grid {
+      grid-template-columns: minmax(0, 1fr);
+      height: auto;
+      min-height: 128px;
+    }
+    .knowledge-metric-grid > div {
+      min-height: 104px;
+    }
+    .knowledge-metric-grid > div:first-child {
+      padding-inline-start: var(--rb-space-xl);
+    }
+    .knowledge-metric-grid > div + div {
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--rb-border);
+    }
+  }
+}
+
+@container rb-main (max-width: 768px) {
+  .knowledge-explore > .knowledge-lens-receipt,
+  .knowledge-explore > .knowledge-lens-receipt > div {
+    align-items: flex-start;
+  }
+  .knowledge-explore > .knowledge-lens-receipt > div {
+    width: 100%;
+  }
+  .knowledge-explore > .knowledge-lens-receipt span {
+    max-width: 100%;
+  }
+  .knowledge-profile-layout.is-list .knowledge-profile-list > .knowledge-card-heading,
+  .knowledge-review-entry,
+  .knowledge-explore > .knowledge-page-controls,
+  .knowledge-compare-results > .knowledge-page-controls {
+    padding-inline: var(--rb-space-lg);
+  }
+  .knowledge-explore > .knowledge-page-controls,
+  .knowledge-compare-results > .knowledge-page-controls {
+    padding-block-end: calc(
+      var(--rb-space-2xl) * 2 + var(--rb-space-xl) + env(safe-area-inset-bottom)
+    );
+  }
+}
+
+.knowledge-outcome-health > .knowledge-card-heading {
+  margin-bottom: var(--rb-space-md);
+}
+
+/*
+ * Compact-width corrections (CBQA-017/019). These are overrides of the panel
+ * rules imported above: KnowledgeWorkspace.css is the page's single stylesheet
+ * entry point, so the corrections live with the page that owns the composition.
+ * DESIGN.md §8: mobile lists become cards or a compact grid; fixed desktop
+ * columns are forbidden.
+ */
+
+/* CBQA-017: the Explore results become readable claim cards below the compact
+ * band instead of the 1260px desktop grid the QA measured inside 364px. The
+ * band matches `useCompactResults` in KnowledgeContextComparison. */
+.knowledge-claim-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm);
+  margin: 0;
+  padding: var(--rb-space-md);
+  list-style: none;
+}
+
+.knowledge-claim-card {
+  margin: 0;
+}
+
+.knowledge-claim-card > button {
+  display: block;
+  width: 100%;
+  padding: var(--rb-space-md);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-tile);
+  background: var(--rb-surface);
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.knowledge-claim-card > button strong {
+  display: block;
+  color: var(--rb-text);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+  overflow-wrap: anywhere;
+}
+
+.knowledge-claim-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rb-space-2xs) var(--rb-space-md);
+  margin: var(--rb-space-sm) 0 0;
+}
+
+.knowledge-claim-card dl > div {
+  min-width: 0;
+}
+
+.knowledge-claim-card dt {
+  color: var(--rb-muted);
+  font-size: var(--rb-text-2xs);
+  line-height: var(--rb-leading-2xs);
+}
+
+.knowledge-claim-card dd {
+  margin: 0;
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .knowledge-claim-card > button:hover {
+    background: color-mix(in srgb, var(--rb-teal) 4%, var(--rb-surface));
+  }
+}
+
+/*
+ * CBQA-019 residual (ported from lineage 4e783f6b8f): the source-health table's
+ * six-column row is 826-914px wide, so between the shell's narrow layout and the
+ * width where the grid fits, `overflow: hidden` (KnowledgeManagement.css) cut the
+ * rightmost cell -- the Recover-source action -- off with no way to reach it, and
+ * at 375px it clipped the stacked card by ~26px. This base rule scrolls instead
+ * of clipping at every width; when the grid fits there is no scrollbar. It sits
+ * after the `@import` of KnowledgeManagement.css, so it wins the base cascade.
+ */
+.knowledge-source-table {
+  overflow: auto;
+}
+
+@media (max-width: 768px) {
+  .knowledge-explore {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+
+  /* CBQA-019: source-health rows keep the evidence identity on its own line and
+   * stack each value above its label instead of riding an 800px desktop row. */
+  .knowledge-page .knowledge-source-header {
+    display: none;
+  }
+
+  .knowledge-page .knowledge-source-row {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: var(--rb-space-xs);
+    padding: var(--rb-space-md) var(--rb-space-lg);
+  }
+
+  .knowledge-page .knowledge-outcome-row {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    gap: var(--rb-space-xs);
+    padding: var(--rb-space-md) var(--rb-space-lg);
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--rb-space-sm);
+    min-width: 0;
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:first-child {
+    justify-content: flex-start;
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']::before {
+    flex: 0 0 auto;
+    color: var(--rb-muted);
+    font-size: var(--rb-text-xs);
+    line-height: var(--rb-leading-xs);
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:nth-child(2)::before {
+    content: 'Evidence';
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:nth-child(3)::before {
+    content: 'Claims';
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:nth-child(4)::before {
+    content: 'Review backlog';
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:nth-child(5)::before {
+    content: 'Last success';
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:nth-child(6)::before {
+    content: 'Status';
+  }
+
+  .knowledge-page .knowledge-outcome-row > [role='cell']:nth-child(2)::before {
+    content: 'Results';
+  }
+
+  .knowledge-page .knowledge-outcome-row > [role='cell']:nth-child(3)::before {
+    content: 'Last success';
+  }
+
+  .knowledge-page .knowledge-outcome-row > [role='cell']:nth-child(4)::before {
+    content: 'Last failure';
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:last-child {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .knowledge-page .knowledge-source-row > [role='cell']:last-child > button {
+    max-width: 100%;
+  }
+}

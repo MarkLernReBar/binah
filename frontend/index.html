@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f6f5" />
+    <meta name="color-scheme" content="light" />
+    <title>Binah</title>
+    <!--
+      Pre-hydration frame. Inline because the token stylesheet arrives with the
+      bundle this markup is waiting on; every literal is the current token value
+      (--rb-bg #f4f6f5, --rb-muted #5b6b68, --rb-font-sans Inter …).
+    -->
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #f4f6f5;
+      }
+      #root {
+        height: 100%;
+      }
+      .boot {
+        display: flex;
+        height: 100%;
+        align-items: center;
+        justify-content: center;
+        color: #5b6b68;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 14px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"><div class="boot">Loading Binah…</div></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

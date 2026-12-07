@@ -1,0 +1,195 @@
+/**
+ * Connected sources.
+ *
+ * A standalone admin page: one column, the design-system cards, and no layout
+ * measured against the Knowledge shell. It reads its spacing and colour from the
+ * same tokens as the rest of the product and adds only the structure the
+ * components do not carry (page column, row layout, native select skin).
+ */
+
+.sources-page {
+  display: grid;
+  gap: var(--rb-space-xl);
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.sources-page__header {
+  display: grid;
+  gap: var(--rb-space-2xs);
+}
+
+.sources-page__header h1,
+.sources-page__header p {
+  margin: 0;
+}
+
+.sources-overline {
+  margin: 0;
+  color: var(--rb-muted);
+  font-size: var(--rb-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sources-muted {
+  margin: 0;
+  color: var(--rb-muted);
+}
+
+.sources-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-md);
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-block-end: var(--rb-space-lg);
+}
+
+.sources-card__head h2,
+.sources-card__head p {
+  margin: 0;
+}
+
+.sources-card__head p {
+  margin-block-start: var(--rb-space-2xs);
+}
+
+.sources-link {
+  color: var(--rb-teal-text);
+  font-size: var(--rb-text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.sources-link:hover {
+  text-decoration: underline;
+}
+
+.sources-link:focus-visible {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: 2px;
+  border-radius: var(--rb-radius-sm);
+}
+
+.sources-nightly {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-md);
+  align-items: center;
+}
+
+.sources-feedback {
+  margin-block-end: var(--rb-space-lg);
+}
+
+.sources-inline-error {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+  align-items: center;
+}
+
+.sources-inline-error p {
+  margin: 0;
+  color: var(--rb-danger-text);
+}
+
+.sources-form {
+  display: grid;
+  gap: var(--rb-space-lg);
+}
+
+.sources-select {
+  width: 100%;
+  height: 38px;
+  padding: 0 var(--rb-space-lg);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-field);
+  background: var(--rb-source-f8faf9);
+  color: var(--rb-text);
+  font-size: var(--rb-text-sm);
+}
+
+.sources-permissions-title {
+  margin: 0 0 var(--rb-space-2xs);
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-sm);
+  font-weight: 600;
+}
+
+.sources-permissions {
+  display: grid;
+  gap: var(--rb-space-2xs);
+  margin: 0;
+  padding-inline-start: var(--rb-space-lg);
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-sm);
+}
+
+.sources-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+  align-items: center;
+}
+
+.sources-actions p {
+  margin: 0;
+}
+
+.sources-list {
+  display: grid;
+  gap: var(--rb-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources-connection {
+  display: grid;
+  gap: var(--rb-space-sm);
+  padding: var(--rb-space-lg);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-panel);
+  background: var(--rb-surface);
+}
+
+.sources-connection__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sources-connection__title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+  align-items: center;
+}
+
+.sources-connection__title h3 {
+  margin: 0;
+}
+
+.sources-connection__locator {
+  overflow-wrap: anywhere;
+  color: var(--rb-muted);
+  font-family: var(--rb-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--rb-text-xs);
+}
+
+.sources-error {
+  margin: 0;
+  color: var(--rb-danger-text);
+}
+
+.sources-notice {
+  margin: 0;
+  color: var(--rb-text-body);
+}

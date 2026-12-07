@@ -1,0 +1,94 @@
+name: binah
+x-api: &api
+  build: ./backend
+  environment: &runtime
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Generate .env first}
+    BINAH_DB_PASSWORD: ${BINAH_DB_PASSWORD:?Generate .env first}
+    BINAH_ALLOWED_HOSTS: ${BINAH_ALLOWED_HOSTS:-localhost,127.0.0.1,[::1]}
+    BINAH_TRUSTED_ORIGINS: ${BINAH_TRUSTED_ORIGINS:-}
+    BINAH_HTTPS: ${BINAH_HTTPS:-0}
+    BINAH_PROVIDER_SECRET_KEY: ${BINAH_PROVIDER_SECRET_KEY:?Generate .env first}
+    JEV_DECISIONS_API_KEY: ${JEV_DECISIONS_API_KEY:-}
+    POSTGRES_HOST: db
+    CELERY_BROKER_URL: redis://redis:6379/0
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: binah
+      POSTGRES_USER: binah_migrate
+      POSTGRES_PASSWORD: ${BINAH_MIGRATION_PASSWORD:?Generate .env first}
+      BINAH_DB_PASSWORD: ${BINAH_DB_PASSWORD:?Generate .env first}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./deployment/init-db.sh:/docker-entrypoint-initdb.d/10-binah.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "binah_migrate", "-d", "binah"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [queue:/data]
+  migrate:
+    <<: *api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      <<: *runtime
+      BINAH_DB_USER: binah_migrate
+      BINAH_DB_PASSWORD: ${BINAH_MIGRATION_PASSWORD}
+    command: ["python", "manage.py", "migrate", "--noinput"]
+  api:
+    <<: *api
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health/',timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+  worker:
+    <<: *api
+    command: ["celery", "-A", "binah.celery", "worker", "--loglevel=INFO"]
+  beat:
+    <<: *api
+    command: ["celery", "-A", "binah.celery", "beat", "--schedule=/tmp/celerybeat-schedule", "--loglevel=INFO"]
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["127.0.0.1:${BINAH_PORT:-8080}:80"]
+  test-db:
+    image: postgres:16
+    profiles: [test]
+    environment:
+      POSTGRES_USER: binah_test
+      POSTGRES_DB: binah_test
+      POSTGRES_PASSWORD: ${BINAH_DB_PASSWORD:?Generate .env first}
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "binah_test", "-d", "binah_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  test:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: tests
+    environment:
+      <<: *runtime
+      POSTGRES_HOST: test-db
+      POSTGRES_DB: binah_test
+      BINAH_DB_USER: binah_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+volumes:
+  db:
+  queue:

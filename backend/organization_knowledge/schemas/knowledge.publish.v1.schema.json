@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.publish.v1.schema.json",
+  "$defs": {
+    "Candidate": {
+      "description": "Optional deterministic candidate compiled from the non-activating intake. It remains non-active until accepted-publication admits the exact hashes.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_type",
+        "subject_ref",
+        "payload",
+        "epistemic_class",
+        "compiler_key",
+        "compiler_version",
+        "compiler_receipt_ref"
+      ],
+      "properties": {
+        "claim_type": {"type": "string", "minLength": 1, "maxLength": 120},
+        "subject_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+        "anchor_refs": {
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 512,
+            "pattern": "^[a-z0-9][a-z0-9_.:-]*:[a-z0-9_.:-]+$"
+          }
+        },
+        "context_dimensions": {
+          "type": "object",
+          "maxProperties": 32,
+          "propertyNames": {"pattern": "^[a-z0-9][a-z0-9_.-]{0,119}$"},
+          "additionalProperties": {
+            "type": "array",
+            "maxItems": 50,
+            "uniqueItems": true,
+            "items": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,119}$"}
+          }
+        },
+        "payload": {"type": "object"},
+        "epistemic_class": {"enum": ["observed", "asserted", "derived", "predicted"]},
+        "compiler_key": {"type": "string", "minLength": 1, "maxLength": 120},
+        "compiler_version": {"type": "string", "minLength": 1, "maxLength": 40},
+        "compiler_receipt_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+        "derivation": {"type": "object"}
+      }
+    },
+    "Request": {
+      "description": "Non-activating evidence/change intake. A successful request creates audit identities only and cannot make a claim resolvable.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context",
+        "provider_key",
+        "object_type",
+        "source_ref",
+        "payload",
+        "observed_at",
+        "idempotency_key"
+      ],
+      "properties": {
+        "context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"},
+        "provider_key": {"type": "string", "minLength": 1, "maxLength": 120},
+        "object_type": {"type": "string", "minLength": 1, "maxLength": 120},
+        "source_ref": {"type": "string", "minLength": 1, "maxLength": 512},
+        "payload": {"type": "object"},
+        "observed_at": {"type": "string", "format": "date-time"},
+        "retention_until": {"type": "string", "format": "date-time"},
+        "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 255},
+        "candidate": {"$ref": "#/$defs/Candidate"}
+      }
+    },
+    "Result": {
+      "description": "The returned IDs identify non-active intake/audit records. They are never accepted-publication IDs and are excluded from resolve, expand, and operational-context.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["knowledge_object_id", "revision_id", "receipt"],
+      "properties": {
+        "knowledge_object_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Non-active intake object identity."
+        },
+        "revision_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Non-active intake revision identity."
+        },
+        "candidate_id": {"type": "string", "format": "uuid"},
+        "candidate_hash": {"type": "string", "minLength": 1},
+        "evidence_hash": {"type": "string", "minLength": 1},
+        "derivation_hash": {"type": "string", "minLength": 1},
+        "receipt": {"$ref": "common.v1.schema.json#/$defs/ReceiptRef"}
+      }
+    }
+  }
+}

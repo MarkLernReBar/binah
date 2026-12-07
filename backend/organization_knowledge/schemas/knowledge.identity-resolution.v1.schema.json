@@ -1,0 +1,207 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.identity-resolution.v1.schema.json",
+  "$defs": {
+    "AuthorityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority_type", "authority_key", "authority_ref"],
+      "properties": {
+        "authority_type": {"enum": ["domain_module", "registered_identity_policy", "human"]},
+        "authority_key": {"type": "string", "minLength": 1},
+        "authority_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "SubjectRef": {
+      "description": "An authority-qualified domain subject. Organization Knowledge stores only the cross-source projection and never becomes the canonical domain authority.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type", "canonical_id", "authority"],
+      "properties": {
+        "object_type": {"type": "string", "minLength": 1},
+        "canonical_id": {"type": "string", "minLength": 1},
+        "authority": {"$ref": "#/$defs/AuthorityRef"}
+      }
+    },
+    "IdentityHint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority_key", "identifier_type", "identifier_value", "evidence_refs"],
+      "properties": {
+        "authority_key": {"type": "string", "minLength": 1},
+        "identifier_type": {
+          "enum": ["provider_object_id", "email", "domain", "phone", "url", "username", "other_strong", "display_name"]
+        },
+        "identifier_value": {"type": "string", "minLength": 1},
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}
+        }
+      }
+    },
+    "ResolverRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolver_key", "resolver_version", "policy_key", "policy_version"],
+      "properties": {
+        "resolver_key": {"type": "string", "minLength": 1},
+        "resolver_version": {"type": "string", "minLength": 1},
+        "policy_key": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "IdentityDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["decision_type", "before_subjects", "after_subjects", "decision_authority", "decision_receipt_ref", "evidence_refs", "effective_at", "reversible"],
+      "properties": {
+        "decision_type": {"enum": ["merge", "split"]},
+        "before_subjects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/SubjectRef"}},
+        "after_subjects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/SubjectRef"}},
+        "decision_authority": {"$ref": "#/$defs/AuthorityRef"},
+        "decision_receipt_ref": {"type": "string", "minLength": 1},
+        "human_review_receipt_ref": {"type": "string", "minLength": 1},
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}
+        },
+        "effective_at": {"type": "string", "format": "date-time"},
+        "reversible": {"const": true},
+        "reversal_of_identity_revision_id": {"type": "string", "format": "uuid"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"decision_authority": {"properties": {"authority_type": {"const": "human"}}}}},
+          "then": {"required": ["human_review_receipt_ref"]}
+        }
+      ]
+    },
+    "Candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subject", "match_strength", "matched_identifier_types", "evidence_refs"],
+      "properties": {
+        "subject": {"$ref": "#/$defs/SubjectRef"},
+        "match_strength": {"enum": ["exact", "corroborated", "weak", "conflicting", "display_name_only"]},
+        "matched_identifier_types": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "evidence_refs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}
+        }
+      }
+    },
+    "LineageEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["identity_revision_id", "event_type", "before_subjects", "after_subjects", "decision_authority", "decision_receipt_ref", "effective_at", "reversible"],
+      "properties": {
+        "identity_revision_id": {"type": "string", "format": "uuid"},
+        "event_type": {"enum": ["resolved", "merged", "split", "reversed"]},
+        "before_subjects": {"type": "array", "items": {"$ref": "#/$defs/SubjectRef"}},
+        "after_subjects": {"type": "array", "items": {"$ref": "#/$defs/SubjectRef"}},
+        "decision_authority": {"$ref": "#/$defs/AuthorityRef"},
+        "decision_receipt_ref": {"type": "string", "minLength": 1},
+        "effective_at": {"type": "string", "format": "date-time"},
+        "reversible": {"const": true},
+        "reversal_of_identity_revision_id": {"type": "string", "format": "uuid"}
+      }
+    },
+    "Request": {
+      "description": "Resolve or revise an organization-scoped cross-source identity projection. Display name alone is never sufficient for resolution.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "operation", "object_type", "resolver", "idempotency_key"],
+      "properties": {
+        "context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"},
+        "operation": {"enum": ["resolve", "merge", "split"]},
+        "object_type": {"type": "string", "minLength": 1},
+        "resolver": {"$ref": "#/$defs/ResolverRef"},
+        "identity_hints": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/IdentityHint"},
+          "contains": {
+            "properties": {
+              "identifier_type": {
+                "enum": ["provider_object_id", "email", "domain", "phone", "url", "username", "other_strong"]
+              }
+            },
+            "required": ["identifier_type"]
+          }
+        },
+        "max_candidates": {"type": "integer", "minimum": 1, "maximum": 20},
+        "decision": {"$ref": "#/$defs/IdentityDecision"},
+        "idempotency_key": {"type": "string", "minLength": 1, "maxLength": 255}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"operation": {"const": "resolve"}}, "required": ["operation"]},
+          "then": {"required": ["identity_hints", "max_candidates"]}
+        },
+        {
+          "if": {"properties": {"operation": {"const": "merge"}}, "required": ["operation"]},
+          "then": {
+            "required": ["decision"],
+            "properties": {
+              "decision": {
+                "properties": {
+                  "decision_type": {"const": "merge"},
+                  "before_subjects": {"minItems": 2},
+                  "after_subjects": {"minItems": 1, "maxItems": 1}
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"operation": {"const": "split"}}, "required": ["operation"]},
+          "then": {
+            "required": ["decision"],
+            "properties": {
+              "decision": {
+                "properties": {
+                  "decision_type": {"const": "split"},
+                  "before_subjects": {"minItems": 1, "maxItems": 1},
+                  "after_subjects": {"minItems": 2}
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["disposition", "resolver", "candidates", "lineage", "receipt"],
+      "properties": {
+        "disposition": {"enum": ["exact", "corroborated", "ambiguous", "unmatched", "review_required", "merged", "split", "rejected", "denied", "duplicate"]},
+        "resolver": {"$ref": "#/$defs/ResolverRef"},
+        "canonical_subject": {"$ref": "#/$defs/SubjectRef"},
+        "candidates": {"type": "array", "items": {"$ref": "#/$defs/Candidate"}},
+        "identity_revision_id": {"type": "string", "format": "uuid"},
+        "lineage": {"type": "array", "items": {"$ref": "#/$defs/LineageEvent"}},
+        "reversible": {"const": true},
+        "reason": {"type": "string"},
+        "receipt": {"$ref": "common.v1.schema.json#/$defs/ReceiptRef"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"disposition": {"enum": ["exact", "corroborated"]}}, "required": ["disposition"]},
+          "then": {"required": ["canonical_subject", "identity_revision_id"]}
+        },
+        {
+          "if": {"properties": {"disposition": {"enum": ["ambiguous", "review_required"]}}, "required": ["disposition"]},
+          "then": {"properties": {"candidates": {"minItems": 1}}}
+        },
+        {
+          "if": {"properties": {"disposition": {"enum": ["merged", "split"]}}, "required": ["disposition"]},
+          "then": {"required": ["identity_revision_id", "reversible"], "properties": {"lineage": {"minItems": 1}}}
+        }
+      ]
+    }
+  }
+}

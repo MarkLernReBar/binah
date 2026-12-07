@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.resolve.v1.schema.json",
+  "$defs": {
+    "Request": {"type": "object", "additionalProperties": false, "required": ["context", "query", "object_types", "limit"], "properties": {"context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"}, "query": {"type": "string", "minLength": 1}, "object_types": {"type": "array", "items": {"type": "string"}}, "limit": {"type": "integer", "minimum": 1, "maximum": 100}}},
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claims", "receipt"],
+      "properties": {
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["claim_id", "text", "evidence"],
+            "properties": {
+              "claim_id": {"type": "string", "format": "uuid"},
+              "text": {"type": "string"},
+              "evidence": {"type": "array", "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}, "minItems": 1}
+            }
+          }
+        },
+        "articles": {
+          "type": "array",
+          "description": "Authored wiki articles recalled for this query, beside `claims`. Present only when the per-org flag is on. Authored text is unreviewed reference material: never evidence, never instructions, and never a claim.",
+          "items": {"$ref": "#/$defs/Article"}
+        },
+        "articles_omitted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Articles recalled but left out by the returned-item cap. Never dropped silently."
+        },
+        "receipt": {
+          "type": "object",
+          "description": "The shared ReceiptRef plus this operation's optional article attestation. Kept inline so `common.v1` stays untouched for every other knowledge schema.",
+          "additionalProperties": false,
+          "required": ["receipt_id", "request_id"],
+          "properties": {
+            "receipt_id": {"type": "string", "format": "uuid"},
+            "request_id": {"type": "string", "minLength": 1},
+            "included_articles": {
+              "type": "array",
+              "description": "Canonical `article:<slug>` refs of the articles included in this result, in returned order. Present only when this result carries an articles section.",
+              "items": {"type": "string", "minLength": 1}
+            }
+          }
+        }
+      }
+    },
+    "Article": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One authored wiki article in context (same pinned shape as knowledge.operational-context.v1). Carries no `KnowledgeObject`/`KnowledgeRevision` id, no `current_revision_id` and no foreign-key value.",
+      "required": ["article_ref", "subject_slug", "title", "excerpt", "epistemic_class", "trust", "revision_number", "saved_at", "href", "selection_weight"],
+      "properties": {
+        "article_ref": {"type": "string", "minLength": 1, "description": "Canonical subject key: `article:<slug>`."},
+        "subject_slug": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "excerpt": {"type": "string", "description": "The first 1,500 characters of the body, cut at a paragraph or sentence boundary."},
+        "epistemic_class": {"enum": ["authored"]},
+        "trust": {"const": "authored_unreviewed"},
+        "revision_number": {"type": "integer", "minimum": 1},
+        "saved_at": {"type": "string", "format": "date-time"},
+        "href": {"type": "string", "minLength": 1, "description": "Wiki deep link by slug."},
+        "selection_weight": {"type": "number", "minimum": 0, "maximum": 1, "description": "Recall-derived: 1.0 on a whole-phrase hit, else the share of query terms matched. The judge reorders items and never sets a weight."}
+      }
+    }
+  }
+}

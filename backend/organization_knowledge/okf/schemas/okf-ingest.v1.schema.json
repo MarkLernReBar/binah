@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.local/schemas/organization-knowledge/okf-ingest.v1.schema.json",
+  "title": "OKF ingest profile v1 (pinned okf 0.2)",
+  "description": "The contract of what the OKF ingest lane accepts. One OKF document is one markdown file with a YAML frontmatter block matching this schema. Parsing a conforming document makes it a PROPOSAL (a knowledge candidate plus its evidence); it never accepts anything. Identity (title/type/subject) maps onto candidate fields, sources[] resolve to accepted inputs in the CALLER's organization only, and provenance/trust/freshness are carried verbatim as publisher claim attributes - a trust block asserting 'verified' can never create a local approval. Unknown keys are ignored forward-compatibly and preserved verbatim; malformed required keys fail loud with a typed error.",
+  "type": "object",
+  "required": ["okf_version", "title", "type", "subject", "sources"],
+  "properties": {
+    "okf_version": {
+      "description": "Pinned envelope version. YAML renders an unquoted 0.2 as a number, so both lexical forms are the same pinned value; every other value is refused by OkfVersionError.",
+      "oneOf": [{ "const": "0.2" }, { "const": 0.2 }]
+    },
+    "title": {
+      "description": "Human title of the document; maps to candidate payload.title.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "type": {
+      "description": "Document type; maps to candidate claim_type.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "subject": {
+      "description": "Subject identity. 'key' is the wire subject_key (wiki-subject-slugs.v1 namespaces: claim_type/object_type/entity/playbook/motion_brief/article), carried verbatim into candidate subject_ref so the identity round-trips exactly. Sibling keys (e.g. a display slug) are preserved as unknown metadata.",
+      "type": "object",
+      "required": ["key"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 512
+        }
+      },
+      "additionalProperties": true
+    },
+    "sources": {
+      "description": "Accepted inputs this document derives from. Each entry names one accepted knowledge revision by id plus the sha256 content hash (that row's candidate_hash) that pins it. Resolution is tenant-bound to the authenticated caller's organization: a source id belonging to any other organization is never followed. At least one source is required.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "required": ["id", "content_hash"],
+        "properties": {
+          "id": {
+            "description": "Accepted knowledge revision id in the caller's organization. Resolved under the authenticated caller's tenant only; an id that names any other organization is never followed.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "content_hash": {
+            "description": "sha256 hex digest pinning the referenced accepted row (its candidate_hash).",
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "provenance": {
+      "description": "Publisher provenance claims, carried verbatim as candidate payload.claims.provenance.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "trust": {
+      "description": "Publisher trust claims (e.g. verified: true), carried verbatim as candidate payload.claims.trust. These are assertions by the publisher and can never create a local approval or acceptance.",
+      "type": "object",
+      "additionalProperties": true
+    },
+    "freshness": {
+      "description": "Publisher freshness claims, carried verbatim as candidate payload.claims.freshness. Time claims named observed_at/published_at/generated_at are additionally used to derive intake observed_at and must then be ISO-8601.",
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

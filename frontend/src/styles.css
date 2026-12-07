@@ -1,0 +1,739 @@
+/**
+ * Binah global stylesheet.
+ *
+ * Scoped to the design tokens, element reset, closed typography ramp,
+ * interaction/hit-area contract, and classes rendered by Binah's surfaces.
+ */
+
+
+@import './design-system/tokens.css';
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  font-family: var(--rb-font-sans);
+  color: var(--rb-text);
+  background: var(--rb-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  border: 0;
+}
+
+.scrl::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.scrl::-webkit-scrollbar-thumb {
+  background: #dde3e1;
+  border-radius: var(--rb-radius-compact);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+.scrl::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Closed typography steps from DESIGN.md. Product components opt into one
+   complete role instead of recombining size, weight, leading, and tracking. */
+.rb-type-micro {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+}
+
+.rb-type-meta {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+.rb-type-body-sm {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+.rb-type-body {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
+.rb-type-title-sm {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.rb-type-title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.rb-type-page {
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+/* Company Brain reader steps. DESIGN.md §3.2 routes typography through closed
+   named roles; the pinned Open Design authority (60ec7ed1c99e) fixes these six
+   reader measures that the standard scale does not reproduce exactly. They are
+   scoped to the reader and do not change the global type scale. */
+.rb-type-reader-title {
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 34px;
+  letter-spacing: -0.01em;
+}
+
+.rb-type-reader-prose {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: 0;
+}
+
+.rb-type-reader-section {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 22px;
+  letter-spacing: 0;
+}
+
+.rb-type-reader-row {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 17px;
+  letter-spacing: 0;
+}
+
+.rb-type-reader-tab {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 0;
+}
+
+.rb-type-reader-rail-heading {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 16px;
+  letter-spacing: 0.06em;
+}
+
+/* Canonical interaction contract. Components opt in with rb-* classes so
+   focus, pointer, touch, and motion behavior stays consistent across surfaces. */
+.rb-focus-ring:focus-visible {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: 2px;
+  box-shadow: var(--rb-ring-focus);
+}
+
+.rb-interactive {
+  transition:
+    transform var(--rb-motion-control) var(--rb-motion-ease),
+    filter var(--rb-motion-control) var(--rb-motion-ease),
+    box-shadow var(--rb-motion-control) var(--rb-motion-ease);
+}
+
+.rb-interactive:active:not(:disabled) {
+  transform: translateY(0) scale(var(--rb-press-scale));
+}
+
+.rb-interactive-surface {
+  transition:
+    background-color var(--rb-motion-control) var(--rb-motion-ease),
+    color var(--rb-motion-control) var(--rb-motion-ease),
+    border-color var(--rb-motion-control) var(--rb-motion-ease),
+    box-shadow var(--rb-motion-control) var(--rb-motion-ease);
+}
+
+.rb-interactive-surface:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--rb-teal) 11%, transparent);
+}
+
+/* One hit-area utility: a 32px control gets a 40px fine-pointer hit area. Coarse
+   pointers grow the control itself to 44px through .rb-touch-target.
+   The ::before sits in the padding box. A bordered control sets
+   --rb-hit-border-offset to its border width so the ::before also covers the border
+   ring: Chromium does not hit the rounded corners of that ring.
+   Chromium hit-tests a point as a 1px box that starts at the point. Two hit areas
+   that touch therefore overlap by 1px, and the later control wins that 1px. Adjacent
+   32px controls need a gap wider than 8px so their 40px hit areas do not touch. */
+.rb-hit,
+:where([data-hit-region-scope] .rb-touch-target) {
+  position: relative;
+}
+
+.rb-hit::before,
+[data-hit-region-scope] .rb-touch-target::before {
+  content: '';
+  position: absolute;
+  inset-block: min(calc(0px - var(--rb-hit-border-offset, 0px)), calc((100% - 40px) / 2));
+  inset-inline: min(calc(0px - var(--rb-hit-border-offset, 0px)), calc((100% - 40px) / 2));
+}
+
+/* Stop takes its consumer's minimum target (--rb-hit-size) as a hit area, not a
+   min-height, so the run line keeps one height with the trail that replaces it. */
+.rb-aria-stop.rb-hit::before {
+  inset-block: min(
+    calc(0px - var(--rb-hit-border-offset, 0px)),
+    calc((100% - var(--rb-hit-size, 40px)) / 2)
+  );
+  inset-inline: min(
+    calc(0px - var(--rb-hit-border-offset, 0px)),
+    calc((100% - var(--rb-hit-size, 40px)) / 2)
+  );
+}
+
+/* The approval Review action keeps the 34px action height at a fine pointer. The
+   coarse-pointer .rb-touch-target rule, later in this file, grows it to 44px.
+   Review draws a 1px pill border (primaryActionStyle in AriaPanel.tsx), so its hit
+   area is the full border box at 44px, not the 42px padding box. */
+.rb-aria-review-action {
+  min-height: 34px;
+  --rb-hit-border-offset: 1px;
+}
+
+/* Once the answer starts, the progress row folds to its head line. Its footprint
+   (one --rb-aria-run-line and a --rb-space-sm gap below it) equals the trail line's,
+   so the trail replaces it at the terminal event and the reply below does not move.
+   Controls on the line stay 32px; their hit area grows through .rb-hit::before. Step detail and portaled detail open on their own line, only on request.
+   No motion: the fold is a state change. */
+.rb-aria-run-progress--compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--rb-space-md);
+  padding-block: 0;
+  margin-block-end: var(--rb-space-sm);
+}
+
+@keyframes rb-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes rb-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The Combobox popup sits on the menu layer (DESIGN.md 3.8, rb-z-menu) and opens
+   below or above its trigger, as fitComboboxList decides. */
+.rb-combobox-popup {
+  position: absolute;
+  inset-inline: 0;
+  z-index: calc(var(--rb-layer-assistant) + 10);
+}
+
+@container rb-aria (max-width: 520px) {
+  .rb-aria-conversation-header:not([data-presentation='workspace']) {
+    padding-inline-start: var(--rb-space-md);
+    gap: var(--rb-space-xs);
+  }
+
+  .rb-aria-conversation-header:not([data-presentation='workspace']) .rb-aria-header-identity {
+    gap: var(--rb-space-xs);
+  }
+}
+
+@container rb-aria (max-width: 400px) {
+  .rb-aria-attach-label {
+    display: none;
+  }
+
+  .rb-aria-attach-control {
+    justify-content: center;
+    min-width: 32px;
+    padding-inline: 0;
+  }
+}
+
+@keyframes rb-aria-enter-progress {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-aria-fold-trail-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-aria-enter-pill {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-aria-exit-pill {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rb-aria-enter-menu {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-aria-exit-menu {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rb-aria-swap-status-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rb-aria-swap-status-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes rb-aria-swap-action-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rb-aria-swap-action-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.rb-tabs {
+  position: relative;
+}
+
+.rb-tabs-indicator {
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-start: 0;
+  width: var(--rb-tabs-indicator-width, 0);
+  height: 2px;
+  border-radius: var(--rb-radius-full);
+  background: var(--rb-teal);
+  transform: translateX(var(--rb-tabs-indicator-x, 0));
+  pointer-events: none;
+  transition:
+    transform var(--rb-motion-control) var(--rb-motion-ease),
+    width var(--rb-motion-control) var(--rb-motion-ease),
+    opacity var(--rb-motion-control) var(--rb-motion-ease);
+}
+
+@keyframes rb-skeleton-breathe {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+.rb-skeleton {
+  opacity: 0.7;
+  animation: rb-skeleton-breathe var(--rb-motion-surface) var(--rb-motion-ease) both;
+}
+
+.rb-overlay-backdrop {
+  opacity: 1;
+  transition: opacity var(--rb-motion-control) var(--rb-motion-ease);
+}
+
+.rb-modal-panel,
+.rb-drawer-panel {
+  opacity: 1;
+  transform: none;
+  transition:
+    transform var(--rb-motion-control) var(--rb-motion-ease),
+    opacity var(--rb-motion-control) var(--rb-motion-ease);
+}
+
+.rb-overlay-backdrop[data-presentation-state='entering'],
+.rb-overlay-backdrop[data-presentation-state='exiting'],
+.rb-modal-panel[data-presentation-state='entering'],
+.rb-modal-panel[data-presentation-state='exiting'],
+.rb-drawer-panel[data-presentation-state='entering'],
+.rb-drawer-panel[data-presentation-state='exiting'] {
+  opacity: 0;
+}
+
+.rb-modal-panel[data-presentation-state='entering'],
+.rb-modal-panel[data-presentation-state='exiting'] {
+  transform: translateY(6px) scale(0.99);
+}
+
+.rb-drawer-panel[data-side='right'][data-presentation-state='entering'],
+.rb-drawer-panel[data-side='right'][data-presentation-state='exiting'] {
+  transform: translateX(12px);
+}
+
+.rb-drawer-panel[data-side='left'][data-presentation-state='entering'],
+.rb-drawer-panel[data-side='left'][data-presentation-state='exiting'] {
+  transform: translateX(-12px);
+}
+
+.rb-button-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--rb-radius-pill);
+  animation: rb-spin 700ms linear infinite;
+}
+
+@starting-style {
+  [data-app-shell-nav][data-sidebar-expanded='true'] .rb-sidebar-copy,
+  [data-app-shell-nav][data-sidebar-expanded='true'] .rb-nav-item > span:not([aria-hidden='true']) {
+    opacity: 0;
+    transform: translateX(calc(-1 * var(--rb-space-3xs)));
+  }
+}
+
+/* Clearance a data surface adds past its own inline padding so nothing renders
+   under the fixed Ask Aria launcher. The launcher occupies 128px plus a 20px
+   inline offset; a data surface sits ~82px in from the same edge at 1440, so
+   5rem of extra padding clears it with a small margin at every width. */
+:root {
+  --rb-aria-launcher-gutter: 5rem;
+}
+
+.rb-aria-launcher {
+  position: fixed;
+  right: max(20px, calc(env(safe-area-inset-right) + 12px));
+  bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+  z-index: var(--rb-layer-assistant);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rb-space-sm);
+  height: 52px;
+  padding: 0 var(--rb-space-xl) 0 var(--rb-space-lg);
+  border: 0;
+  border-radius: var(--rb-radius-pill);
+  background: linear-gradient(135deg, var(--rb-teal), var(--rb-teal-dark));
+  color: var(--rb-surface);
+  box-shadow: var(--rb-elev-overlay);
+  font: inherit;
+  font-size: var(--rb-text-md);
+  font-weight: 650;
+  line-height: var(--rb-leading-md);
+  white-space: nowrap;
+  cursor: pointer;
+  transform-origin: center;
+  transition:
+    transform var(--rb-motion-control) var(--rb-motion-ease),
+    box-shadow var(--rb-motion-control) var(--rb-motion-ease),
+    opacity var(--rb-motion-control) var(--rb-motion-ease);
+  animation: rb-aria-launcher-enter var(--rb-motion-surface) var(--rb-motion-ease) both;
+}
+
+.rb-aria-launcher:active:not(:disabled) {
+  transform: translateY(0) scale(var(--rb-press-scale));
+}
+
+.rb-aria-launcher[data-visibility='hidden'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(6px) scale(0.96);
+  transition: none;
+  animation: none;
+}
+
+.rb-aria-launcher[data-compact='true'] {
+  right: max(14px, calc(env(safe-area-inset-right) + 10px));
+  bottom: max(14px, calc(env(safe-area-inset-bottom) + 10px));
+  height: 48px;
+  width: 48px;
+  padding: 0;
+}
+
+.rb-aria-launcher[data-placement='header'] {
+  position: static;
+  right: auto;
+  bottom: auto;
+  flex: 0 0 auto;
+  box-shadow: none;
+  animation: none;
+}
+
+.rb-aria-launcher[data-compact='true'] > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: calc(-1 * var(--rb-space-3xs) / 2);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+a {
+  text-underline-position: from-font;
+  text-decoration-skip-ink: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+.scrl::-webkit-scrollbar-thumb:hover {
+      background: #cbd3d0;
+      background-clip: content-box;
+    }
+.rb-interactive:hover:not(:disabled) {
+      filter: brightness(0.98);
+      transform: translateY(-1px);
+    }
+.rb-interactive-surface:hover:not(:disabled) {
+      background-color: color-mix(in srgb, var(--rb-teal) 6%, transparent);
+    }
+.rb-aria-launcher:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: var(--rb-elev-overlay);
+    }
+}
+
+@keyframes rb-aria-launcher-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rb-aria-sidecar-enter {
+  from {
+    opacity: 0.7;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@container rb-main (max-width: 760px) {
+  .rb-home-research-table :is(col, th, td):nth-child(2),
+  .rb-home-research-table :is(col, th, td):nth-child(5) {
+    display: none;
+  }
+
+  .rb-home-research-table .rb-home-col-account {
+    width: 32% !important;
+  }
+  .rb-home-research-table .rb-home-col-takeaway {
+    width: 43% !important;
+  }
+  .rb-home-research-table .rb-home-col-next {
+    width: 25% !important;
+  }
+}
+
+@container rb-main (max-width: 520px) {
+  .rb-radio-card-group--two-column {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rb-aria-suggestions-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 244px);
+  }
+
+  .rb-aria-suggestion {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .rb-aria-suggestion-count {
+    margin-left: auto;
+  }
+
+  .rb-home-attention-row {
+    grid-template-columns: auto minmax(0, 1fr) !important;
+    align-items: start !important;
+  }
+
+  .rb-home-attention-actions {
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .rb-home-attention-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .rb-home-attention-actions > * {
+    width: 100%;
+  }
+
+  .rb-home-research-table :is(col, th, td):nth-child(3) {
+    display: none;
+  }
+
+  .rb-home-research-table .rb-home-col-account {
+    width: 60% !important;
+  }
+  .rb-home-research-table .rb-home-col-next {
+    width: 40% !important;
+  }
+}
+
+@keyframes rb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (pointer: coarse) {
+.rb-touch-target {
+      min-width: 44px;
+      min-height: 44px;
+    }
+.rb-aria-compact-control.rb-touch-target {
+      min-width: 44px;
+      min-height: 44px;
+      flex-basis: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+html:focus-within {
+      scroll-behavior: auto;
+    }
+*,
+    *::before,
+    *::after {
+      animation: none !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: var(--rb-motion-reduced) !important;
+      scroll-behavior: auto !important;
+    }
+/* State remains visible immediately; reduced motion never preserves a timed transition. */
+    .rb-motion-feedback {
+      transition-duration: var(--rb-motion-reduced) !important;
+      transition-property: opacity, color, background-color, border-color !important;
+      transition-timing-function: var(--rb-motion-ease) !important;
+    }
+.rb-tabs-indicator,
+    .rb-toast,
+    .rb-metric-value,
+    .rb-metric-value[data-value-state='changed'],
+    .rb-modal-panel,
+    .rb-drawer-panel,
+    .rb-spinner {
+      transform: none;
+    }
+.rb-skeleton {
+      animation: none;
+      opacity: 0.7;
+    }
+}

@@ -1,0 +1,251 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.accepted-publication.v1.schema.json",
+  "$defs": {
+    "PublisherRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "object_ref", "revision_ref"],
+      "properties": {
+        "surface": {"type": "string", "minLength": 1},
+        "object_ref": {"type": "string", "minLength": 1},
+        "revision_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "AuthorityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["authority_type", "authority_key", "authority_ref"],
+      "properties": {
+        "authority_type": {"enum": ["domain_module", "registered_policy_owner", "human"]},
+        "authority_key": {"type": "string", "minLength": 1},
+        "authority_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "SubjectIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type", "canonical_id", "authority_ref"],
+      "properties": {
+        "object_type": {"type": "string", "minLength": 1},
+        "canonical_id": {"type": "string", "minLength": 1},
+        "authority_ref": {"$ref": "#/$defs/AuthorityRef"}
+      }
+    },
+    "RelationshipEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_type", "canonical_id", "authority_ref"],
+      "properties": {
+        "object_type": {"type": "string", "minLength": 1},
+        "canonical_id": {"type": "string", "minLength": 1},
+        "authority_ref": {"$ref": "#/$defs/AuthorityRef"}
+      }
+    },
+    "TemporalValidity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid_from", "freshness_policy_key", "freshness_policy_version"],
+      "properties": {
+        "valid_from": {"type": "string", "format": "date-time"},
+        "valid_until": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"},
+        "freshness_policy_key": {"type": "string", "minLength": 1},
+        "freshness_policy_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "EvidenceStrength": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "policy_key", "policy_version"],
+      "properties": {
+        "classification": {"enum": ["primary", "corroborated", "single_source", "weak", "conflicting"]},
+        "policy_key": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1}
+      }
+    },
+    "DerivationRef": {
+      "description": "Replayable derivation lineage. Deep Agents receipts are required only for Deep Agents derivations; deterministic compilers use deterministic receipts.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["derivation_type", "compiler_key", "compiler_version", "input_evidence_hash", "output_schema_version", "run_receipt_ref", "result_hash"],
+      "properties": {
+        "derivation_type": {"enum": ["deterministic", "deep_agents"]},
+        "compiler_key": {"type": "string", "minLength": 1},
+        "compiler_version": {"type": "string", "minLength": 1},
+        "input_evidence_hash": {"type": "string", "minLength": 1},
+        "output_schema_version": {"type": "string", "minLength": 1},
+        "run_receipt_ref": {"type": "string", "minLength": 1},
+        "result_hash": {"type": "string", "minLength": 1},
+        "tool_manifest_hash": {"type": "string", "minLength": 1},
+        "skill_manifest_hash": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"derivation_type": {"const": "deep_agents"}}, "required": ["derivation_type"]},
+          "then": {"required": ["tool_manifest_hash", "skill_manifest_hash"]}
+        }
+      ]
+    },
+    "CalibratedConfidence": {
+      "description": "A named, versioned, calibrated metric for a derived or predicted claim; never a generic admission score.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "metric_key", "metric_version", "calibration_ref"],
+      "properties": {
+        "value": {"type": "number", "minimum": 0, "maximum": 1},
+        "metric_key": {"type": "string", "minLength": 1},
+        "metric_version": {"type": "string", "minLength": 1},
+        "calibration_ref": {"type": "string", "minLength": 1}
+      }
+    },
+    "AcceptedItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["item_type", "claim_type", "payload_hash", "payload"],
+      "properties": {
+        "item_type": {"enum": ["fact", "artifact", "relationship"]},
+        "claim_type": {"type": "string", "minLength": 1},
+        "payload_hash": {"type": "string", "minLength": 1},
+        "payload": {"type": "object"},
+        "epistemic_class": {"enum": ["observed", "asserted", "derived", "predicted"]},
+        "temporal_validity": {"$ref": "#/$defs/TemporalValidity"},
+        "evidence_strength": {"$ref": "#/$defs/EvidenceStrength"},
+        "derivation": {"$ref": "#/$defs/DerivationRef"},
+        "calibrated_confidence": {"$ref": "#/$defs/CalibratedConfidence"},
+        "identity_resolution_receipt_ref": {"type": "string", "minLength": 1},
+        "contradicts_revision_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+        "supersedes_revision_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+        "relationship_from": {"$ref": "#/$defs/RelationshipEndpoint"},
+        "relationship_to": {"$ref": "#/$defs/RelationshipEndpoint"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"item_type": {"const": "relationship"}}, "required": ["item_type"]},
+          "then": {"required": ["relationship_from", "relationship_to"]}
+        },
+        {
+          "if": {"properties": {"epistemic_class": {"enum": ["derived", "predicted"]}}, "required": ["epistemic_class"]},
+          "then": {"required": ["derivation"]}
+        },
+        {
+          "if": {"required": ["calibrated_confidence"]},
+          "then": {"required": ["epistemic_class"], "properties": {"epistemic_class": {"enum": ["derived", "predicted"]}}}
+        }
+      ]
+    },
+    "AcceptanceDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "risk_class", "policy_owner", "policy_key", "policy_version", "decision_authority_ref", "decision_receipt_ref", "evidence_hash", "candidate_hash", "decided_at"],
+      "properties": {
+        "mode": {"enum": ["domain_authority", "deterministic_cross_cutting_policy", "human_approval"]},
+        "risk_class": {"enum": ["low", "high"]},
+        "policy_owner": {"type": "string", "minLength": 1},
+        "policy_key": {"type": "string", "minLength": 1},
+        "policy_version": {"type": "string", "minLength": 1},
+        "decision_authority_ref": {"$ref": "#/$defs/AuthorityRef"},
+        "decision_receipt_ref": {"type": "string", "minLength": 1},
+        "approval_receipt_ref": {"type": "string", "minLength": 1},
+        "evidence_hash": {"type": "string", "minLength": 1},
+        "candidate_hash": {"type": "string", "minLength": 1},
+        "decided_at": {"type": "string", "format": "date-time"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"mode": {"const": "deterministic_cross_cutting_policy"}}, "required": ["mode"]},
+          "then": {
+            "properties": {
+              "risk_class": {"const": "low"},
+              "decision_authority_ref": {
+                "properties": {"authority_type": {"const": "registered_policy_owner"}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"mode": {"const": "domain_authority"}}, "required": ["mode"]},
+          "then": {
+            "properties": {
+              "decision_authority_ref": {
+                "properties": {"authority_type": {"const": "domain_module"}}
+              }
+            }
+          }
+        },
+        {
+          "if": {"properties": {"risk_class": {"const": "high"}}, "required": ["risk_class"]},
+          "then": {"properties": {"mode": {"enum": ["domain_authority", "human_approval"]}}}
+        },
+        {
+          "if": {"properties": {"mode": {"const": "human_approval"}}, "required": ["mode"]},
+          "then": {
+            "required": ["approval_receipt_ref"],
+            "properties": {
+              "decision_authority_ref": {
+                "properties": {"authority_type": {"const": "human"}}
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "action", "publisher", "enduring_authority", "subject", "accepted_items", "evidence_refs", "candidate_hash", "acceptance", "effective_at", "as_of", "idempotency_key"],
+      "properties": {
+        "context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"},
+        "action": {"enum": ["publish", "supersede", "retract"]},
+        "publisher": {"$ref": "#/$defs/PublisherRef"},
+        "enduring_authority": {"$ref": "#/$defs/AuthorityRef"},
+        "subject": {"$ref": "#/$defs/SubjectIdentity"},
+        "accepted_items": {"type": "array", "items": {"$ref": "#/$defs/AcceptedItem"}, "minItems": 1},
+        "evidence_refs": {"type": "array", "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}, "minItems": 1},
+        "candidate_hash": {"type": "string", "minLength": 1},
+        "acceptance": {"$ref": "#/$defs/AcceptanceDecision"},
+        "effective_at": {"type": "string", "format": "date-time"},
+        "as_of": {"type": "string", "format": "date-time"},
+        "supersedes_revision_id": {"type": "string", "format": "uuid"},
+        "retracts_revision_id": {"type": "string", "format": "uuid"},
+        "idempotency_key": {"type": "string", "minLength": 1}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"action": {"const": "supersede"}}, "required": ["action"]},
+          "then": {"required": ["supersedes_revision_id"]}
+        },
+        {
+          "if": {"properties": {"action": {"const": "retract"}}, "required": ["action"]},
+          "then": {"required": ["retracts_revision_id"]}
+        }
+      ]
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "projection_only", "receipt"],
+      "properties": {
+        "status": {"enum": ["published", "superseded", "retracted", "duplicate", "deferred", "rejected"]},
+        "projection_only": {"const": true},
+        "knowledge_object_id": {"type": "string", "format": "uuid"},
+        "publication_revision_id": {"type": "string", "format": "uuid"},
+        "reason": {"type": "string"},
+        "receipt": {"$ref": "common.v1.schema.json#/$defs/ReceiptRef"}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {"status": {"enum": ["published", "superseded"]}},
+            "required": ["status"]
+          },
+          "then": {"required": ["knowledge_object_id", "publication_revision_id"]}
+        },
+        {
+          "if": {"properties": {"status": {"const": "retracted"}}, "required": ["status"]},
+          "then": {"required": ["publication_revision_id"]}
+        }
+      ]
+    }
+  }
+}

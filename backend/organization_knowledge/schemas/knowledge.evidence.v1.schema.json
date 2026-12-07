@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.evidence.v1.schema.json",
+  "$defs": {
+    "Request": {"type": "object", "additionalProperties": false, "required": ["context", "claim_id"], "properties": {"context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"}, "claim_id": {"type": "string", "format": "uuid"}}},
+    "Result": {"type": "object", "additionalProperties": false, "required": ["claim_id", "evidence", "receipt"], "properties": {"claim_id": {"type": "string", "format": "uuid"}, "evidence": {"type": "array", "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}, "minItems": 1}, "receipt": {"$ref": "common.v1.schema.json#/$defs/ReceiptRef"}}}
+  }
+}

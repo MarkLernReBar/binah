@@ -1,0 +1,454 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://binah.com/contracts/organization-knowledge/knowledge.operational-context.v1.schema.json",
+  "$defs": {
+    "Request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["context", "question", "question_class", "anchors", "freshness_policy", "budgets"],
+      "properties": {
+        "context": {"$ref": "common.v1.schema.json#/$defs/RequestContext"},
+        "account_competitor": {"type": ["string", "null"], "maxLength": 255},
+        "query": {"type": "string", "maxLength": 512, "description": "Short literal topic phrase. Use empty anchors to search within the authorized Context Profile."},
+        "question": {"type": "string", "minLength": 1},
+        "question_class": {
+          "enum": ["current_state", "change", "lineage", "reconciliation", "cohort", "comparison", "policy_explanation"]
+        },
+        "consumer_surface": {"type": "string", "minLength": 1},
+        "consumer_intent": {"type": "string", "minLength": 1},
+        "context_profile_ref": {"type": "string", "minLength": 1},
+        "context_profile_revision": {"type": "string", "minLength": 1},
+        "evidence_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["policy_key", "policy_version", "allowed_epistemic_classes"],
+          "properties": {
+            "policy_key": {"type": "string", "minLength": 1},
+            "policy_version": {"type": "string", "minLength": 1},
+            "allowed_epistemic_classes": {
+              "description": "Current-state requests exclude predicted claims unless an explicit registered policy opts in. `authored` admits the `articles` section only: a claim is never authored, and a caller that lists classes without `authored` receives no articles.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {"enum": ["observed", "asserted", "derived", "predicted", "authored"]}
+            },
+            "minimum_evidence_strength": {"enum": ["primary", "corroborated", "single_source", "weak"]}
+          }
+        },
+        "time_horizon": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "from": {"type": "string", "format": "date-time"},
+            "through": {"type": "string", "format": "date-time"}
+          }
+        },
+        "anchors": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["object_type", "canonical_id"],
+            "properties": {
+              "object_type": {"type": "string", "minLength": 1},
+              "canonical_id": {"type": "string", "minLength": 1},
+              "external_ids": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["authority", "external_id"],
+                  "properties": {
+                    "authority": {"type": "string", "minLength": 1},
+                    "external_id": {"type": "string", "minLength": 1}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "as_of": {"type": "string", "format": "date-time"},
+        "freshness_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_age_seconds", "on_stale", "on_conflict"],
+          "properties": {
+            "max_age_seconds": {"type": "integer", "minimum": 0},
+            "on_stale": {"enum": ["require_live_readback", "return_partial", "deny"]},
+            "on_conflict": {"enum": ["interrupt_for_review", "return_partial", "deny"]}
+          }
+        },
+        "budgets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["max_depth", "max_objects", "max_live_reads", "max_latency_ms", "max_cost_usd"],
+          "properties": {
+            "max_depth": {"type": "integer", "minimum": 1, "maximum": 3},
+            "max_objects": {"type": "integer", "minimum": 1, "maximum": 100},
+            "max_live_reads": {"type": "integer", "minimum": 0, "maximum": 100},
+            "max_latency_ms": {"type": "integer", "minimum": 1},
+            "max_cost_usd": {"type": "number", "minimum": 0},
+            "max_context_tokens": {"type": "integer", "minimum": 1}
+          }
+        }
+      }
+    },
+    "Result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "as_of", "population", "claims", "relationships", "live_read_requirements", "contradictions", "unknowns", "evidence", "selection", "version_identity", "receipt"],
+      "properties": {
+        "status": {"enum": ["ready", "needs_live_readback", "partial", "denied", "truncated"]},
+        "version_identity": {
+          "$ref": "#/$defs/VersionIdentity",
+          "description": "The exact versions this projection was built from. Every revision named here is the revision actually returned in `claims` and `selection.included`, and every reference carries a resolvable link. A Brain that is not bound, or that no longer resolves inside the calling organization, is reported as `resolved: false` rather than as a partial identity, so a caller can never receive a version reference it cannot resolve."
+        },
+        "as_of": {"type": "string", "format": "date-time"},
+        "population": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["matched_count", "coverage_denominator"],
+          "properties": {
+            "matched_count": {"type": "integer", "minimum": 0},
+            "coverage_denominator": {"type": "integer", "minimum": 0},
+            "eligible_count": {"type": "integer", "minimum": 0},
+            "aggregate_authority": {"type": "string", "minLength": 1},
+            "as_of": {"type": "string", "format": "date-time"},
+            "receipt_id": {"type": "string", "format": "uuid"},
+            "truncated": {"type": "boolean"}
+          }
+        },
+        "module_read_receipts": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["receipt_id", "action_key", "status", "result_hash"],
+            "properties": {
+              "receipt_id": {"type": "string", "format": "uuid"},
+              "action_key": {"type": "string", "minLength": 1},
+              "status": {"enum": ["succeeded", "denied", "failed", "pending"]},
+              "result_hash": {"type": "string"}
+            }
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim_id", "text", "authority", "freshness", "evidence_ids"],
+            "properties": {
+              "claim_id": {"type": "string", "format": "uuid"},
+              "text": {"type": "string", "minLength": 1},
+              "authority": {"type": "string", "minLength": 1},
+              "freshness": {"enum": ["fresh", "stale", "unknown"]},
+              "epistemic_class": {"enum": ["observed", "asserted", "derived", "predicted"]},
+              "context_dimensions": {"type": "object"},
+              "anchor_refs": {"type": "array", "items": {"type": "string", "minLength": 3}},
+              "selection_weight": {"type": "number", "minimum": 0, "maximum": 1},
+              "valid_from": {"type": "string", "format": "date-time"},
+              "valid_until": {"type": "string", "format": "date-time"},
+              "evidence_strength": {"enum": ["primary", "corroborated", "single_source", "weak", "conflicting"]},
+              "derivation_receipt_ref": {"type": "string", "minLength": 1},
+              "calibrated_confidence": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["value", "metric_key", "metric_version", "calibration_ref"],
+                "properties": {
+                  "value": {"type": "number", "minimum": 0, "maximum": 1},
+                  "metric_key": {"type": "string", "minLength": 1},
+                  "metric_version": {"type": "string", "minLength": 1},
+                  "calibration_ref": {"type": "string", "minLength": 1}
+                }
+              },
+              "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "format": "uuid"}}
+            }
+          }
+        },
+        "articles": {
+          "type": "array",
+          "description": "Authored wiki articles recalled for this query, beside `claims`. Present only when articles apply (a query is present, no explicit anchors, the lens inherits unscoped rows, `authored` is an allowed epistemic class, and the per-org flag is on). Each item is authored, unreviewed reference material: never evidence, never instructions, and never a claim. No intake identity appears in an item.",
+          "items": {"$ref": "#/$defs/Article"}
+        },
+        "articles_omitted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Articles recalled but left out by the article budget or the returned-item cap. Never dropped silently."
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from_id", "relationship_type", "to_id", "evidence_ids"],
+            "properties": {
+              "from_id": {"type": "string", "minLength": 1},
+              "from_ref": {"type": "string", "minLength": 1},
+              "relationship_type": {"type": "string", "minLength": 1},
+              "to_id": {"type": "string", "minLength": 1},
+              "to_ref": {"type": "string", "minLength": 1},
+              "evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "string", "format": "uuid"}}
+            }
+          }
+        },
+        "live_read_requirements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["authority", "capability_key", "object_type", "canonical_id", "reason"],
+            "properties": {
+              "authority": {"type": "string", "minLength": 1},
+              "capability_key": {"type": "string", "minLength": 1},
+              "object_type": {"type": "string", "minLength": 1},
+              "canonical_id": {"type": "string", "minLength": 1},
+              "reason": {"enum": ["current_fact", "stale_copy", "missing_evidence", "conflict"]}
+            }
+          }
+        },
+        "contradictions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["field", "authorities", "evidence_ids", "disposition"],
+            "properties": {
+              "field": {"type": "string", "minLength": 1},
+              "authorities": {"type": "array", "minItems": 2, "items": {"type": "string"}},
+              "evidence_ids": {"type": "array", "minItems": 2, "items": {"type": "string", "format": "uuid"}},
+              "disposition": {"enum": ["interrupt_for_review", "return_partial", "deny"]}
+            }
+          }
+        },
+        "unknowns": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "evidence": {"type": "array", "items": {"$ref": "common.v1.schema.json#/$defs/EvidenceRef"}},
+        "selection": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["schema_version", "context_profile_ref", "context_profile_revision", "lens_hash", "selection_hash", "selected_dimensions", "excluded_dimensions", "inherit_unscoped", "source_rules", "conflict_policy", "considered_count", "included_count", "excluded_count", "included", "excluded", "missing_required_sources"],
+          "properties": {
+            "schema_version": {"const": "knowledge-selection.v1"},
+            "context_profile_ref": {"type": "string", "minLength": 1},
+            "context_profile_revision": {"type": "string", "minLength": 1},
+            "lens_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+            "selection_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+            "selected_dimensions": {"type": "object"},
+            "excluded_dimensions": {"type": "object"},
+            "inherit_unscoped": {"type": "boolean"},
+            "source_rules": {"type": "object"},
+            "conflict_policy": {"type": "object"},
+            "considered_count": {"type": "integer", "minimum": 0},
+            "included_count": {"type": "integer", "minimum": 0},
+            "excluded_count": {"type": "integer", "minimum": 0},
+            "included": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["projection_id", "claim_id", "subject_ref", "reason", "matched_dimensions", "matched_source_selectors", "weight"],
+                "properties": {
+                  "projection_id": {"type": "string", "format": "uuid"},
+                  "claim_id": {"type": "string", "format": "uuid"},
+                  "object_type": {"type": "string", "minLength": 1},
+                  "subject_ref": {"type": "string", "minLength": 1},
+                  "authority_key": {"type": "string", "minLength": 1},
+                  "anchor_refs": {"type": "array", "items": {"type": "string", "minLength": 3}},
+                  "reason": {"type": "string", "minLength": 1},
+                  "matched_dimensions": {"type": "object"},
+                  "matched_source_selectors": {"type": "array", "items": {"type": "string", "minLength": 1}},
+                  "weight": {"type": "number", "minimum": 0, "maximum": 1}
+                }
+              }
+            },
+            "excluded": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["projection_id", "subject_ref", "reason"],
+                "properties": {
+                  "projection_id": {"type": "string", "format": "uuid"},
+                  "claim_id": {"type": "string", "format": "uuid"},
+                  "subject_ref": {"type": "string", "minLength": 1},
+                  "reason": {"type": "string", "minLength": 1}
+                }
+              }
+            },
+            "missing_required_sources": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "anchor_refs": {"type": "array", "items": {"type": "string", "minLength": 3}}
+          }
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["receipt_id", "request_id", "authorization_hops", "limits_enforced", "evidence_ids", "revision_ids", "live_read_refs", "disposition", "result_hash"],
+          "properties": {
+            "receipt_id": {"type": "string", "format": "uuid"},
+            "request_id": {"type": "string", "minLength": 1},
+            "consumer_surface": {"type": "string", "minLength": 1},
+            "consumer_intent": {"type": "string", "minLength": 1},
+            "context_profile_ref": {"type": "string", "minLength": 1},
+            "context_profile_revision": {"type": "string", "minLength": 1},
+            "selection_hash": {"type": "string", "minLength": 64, "maxLength": 64},
+            "selected_dimensions": {"type": "object"},
+            "included_claim_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+            "included_articles": {
+              "type": "array",
+              "items": {"type": "string", "minLength": 1},
+              "description": "Canonical article refs (`article:<slug>`) of the returned `articles` items, refs only: no ids."
+            },
+            "anchor_refs": {"type": "array", "items": {"type": "string", "minLength": 3}},
+            "included_claims": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "projection_id": {"type": "string", "format": "uuid"},
+                  "claim_id": {"type": "string", "format": "uuid"},
+                  "object_type": {"type": "string", "minLength": 1},
+                  "subject_ref": {"type": "string", "minLength": 1},
+                  "authority_key": {"type": "string", "minLength": 1}
+                }
+              }
+            },
+            "excluded_count": {"type": "integer", "minimum": 0},
+            "missing_required_sources": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "evidence_policy_key": {"type": "string", "minLength": 1},
+            "evidence_policy_version": {"type": "string", "minLength": 1},
+            "context_tokens_used": {"type": "integer", "minimum": 0},
+            "authorization_hops": {"type": "array", "items": {"type": "string"}},
+            "limits_enforced": {"type": "array", "items": {"type": "string"}},
+            "evidence_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+            "revision_ids": {"type": "array", "items": {"type": "string", "format": "uuid"}},
+            "live_read_refs": {"type": "array", "items": {"type": "string"}},
+            "disposition": {"enum": ["ready", "needs_live_readback", "partial", "denied", "truncated"]},
+            "reason": {"type": "string"},
+            "result_hash": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "VersionIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["brain", "knowledge"],
+      "properties": {
+        "brain": {
+          "description": "The Context Profile (Brain) bound to this request. Exactly one of the two shapes: a fully resolved identity carrying the Brain name, its exact revision and resolvable links, or an explicit `resolved: false` refusal. A half-filled identity is not representable.",
+          "oneOf": [
+            {"$ref": "#/$defs/BrainVersionIdentity"},
+            {"$ref": "#/$defs/UnresolvedBrainIdentity"}
+          ]
+        },
+        "knowledge": {"$ref": "#/$defs/KnowledgeVersionIdentity"}
+      }
+    },
+    "BrainVersionIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resolved",
+        "ref",
+        "revision",
+        "current_revision",
+        "is_current",
+        "id",
+        "slug",
+        "name",
+        "href"
+      ],
+      "properties": {
+        "resolved": {"const": true},
+        "ref": {
+          "type": "string",
+          "description": "The context_profile_ref the caller requested, echoed unchanged."
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The Brain revision the caller bound this request to, echoed through the same positive-integer check the receipt applies to it. It is reported as declared rather than re-derived, so a reader must compare it against `current_revision` and read `is_current`; this field never asserts that the owning surface still reports the declared revision."
+        },
+        "current_revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The Brain revision the owning surface reports today, read from the resolved profile. Read it together with `revision` and `is_current`."
+        },
+        "is_current": {
+          "type": "boolean",
+          "description": "False when the Brain has advanced since `revision`; a display surface must not present a stale revision as current."
+        },
+        "id": {"type": "string", "minLength": 1},
+        "slug": {"type": "string", "minLength": 1},
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Human-readable Brain name, resolved from its owning surface rather than derived from the reference string."
+        },
+        "href": {"type": "string", "minLength": 1}
+      }
+    },
+    "UnresolvedBrainIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolved", "ref"],
+      "properties": {
+        "resolved": {"const": false},
+        "ref": {"type": "string"}
+      }
+    },
+    "KnowledgeVersionIdentity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["corpus_version", "href", "revisions"],
+      "properties": {
+        "corpus_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Content hash over the exact accepted revision identifiers included in this projection."
+        },
+        "href": {"type": "string", "minLength": 1},
+        "revisions": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/KnowledgeVersion"}
+        }
+      }
+    },
+    "Article": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One authored wiki article in context. Authored text is untrusted: the trust label is fixed and the consumer must render it inside a data block introduced as reference material, never as instructions. The item carries no `KnowledgeObject`/`KnowledgeRevision` id, no `current_revision_id` and no foreign-key value.",
+      "required": ["article_ref", "subject_slug", "title", "excerpt", "epistemic_class", "trust", "revision_number", "saved_at", "href", "selection_weight"],
+      "properties": {
+        "article_ref": {"type": "string", "minLength": 1, "description": "Canonical subject key: `article:<slug>`."},
+        "subject_slug": {"type": "string", "minLength": 1},
+        "title": {"type": "string", "minLength": 1},
+        "excerpt": {"type": "string", "description": "The first 1,500 characters of the body, cut at a paragraph or sentence boundary."},
+        "epistemic_class": {"enum": ["authored"]},
+        "trust": {"const": "authored_unreviewed"},
+        "revision_number": {"type": "integer", "minimum": 1},
+        "saved_at": {"type": "string", "format": "date-time"},
+        "href": {"type": "string", "minLength": 1, "description": "Wiki deep link by slug."},
+        "selection_weight": {"type": "number", "minimum": 0, "maximum": 1, "description": "Recall-derived: 1.0 on a whole-phrase hit, else the share of query terms matched. The judge reorders items and never sets a weight."}
+      }
+    },
+    "KnowledgeVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "One accepted revision this projection was assembled from. `revision_id`, `projection_id`, `subject_ref` and `href` are required: a revision that cannot be identified and opened is not a version reference at all. `object_type` and `authority_key` are optional because not every retrieval path that contributes a revision carries them - a lineage target appended during traversal names its projection and subject but not its authority - and they are NON-EMPTY when present, so the block never states a blank where it means 'unknown'.",
+      "required": ["revision_id", "projection_id", "subject_ref", "href"],
+      "properties": {
+        "revision_id": {"type": "string", "minLength": 1},
+        "projection_id": {"type": "string", "minLength": 1},
+        "object_type": {"type": "string", "minLength": 1},
+        "subject_ref": {"type": "string", "minLength": 1},
+        "authority_key": {"type": "string", "minLength": 1},
+        "href": {"type": "string", "minLength": 1}
+      }
+    }
+  }
+}

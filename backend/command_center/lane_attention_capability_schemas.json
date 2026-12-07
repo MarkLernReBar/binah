@@ -1,0 +1,207 @@
+{
+  "lane_attention_read_v1_request": {
+    "additionalProperties": false,
+    "description": "The whole request: how many attention entries to return.\n\nNo question string, no free-text filter and no identifier. A caller that\nwants one named lane asks the workspace list read; this read answers the\nattention question for the lanes the actor can already see.",
+    "properties": {
+      "limit": {
+        "default": 8,
+        "maximum": 25,
+        "minimum": 1,
+        "title": "Limit",
+        "type": "integer"
+      }
+    },
+    "title": "LaneAttentionRequest",
+    "type": "object"
+  },
+  "lane_attention_read_v1_result": {
+    "additionalProperties": false,
+    "description": "Totals, the flagged lanes (bounded), and whether the bound cut any.",
+    "properties": {
+      "attention": {
+        "items": {
+          "additionalProperties": false,
+          "description": "One lane a person must act on, in the lane's own page vocabulary.",
+          "properties": {
+            "active_account_count": {
+              "minimum": 0,
+              "title": "Active Account Count",
+              "type": "integer"
+            },
+            "attention_reasons": {
+              "items": {
+                "enum": [
+                  "cant_fill",
+                  "sequence_inactive",
+                  "needs_retry",
+                  "needs_review",
+                  "out_of_supply",
+                  "owner_departed",
+                  "held_by_target",
+                  "conflicts",
+                  "backoff",
+                  "paused_with_gap",
+                  "owner_field_unchosen",
+                  "reenrich_unconfigured",
+                  "promotion_failing",
+                  "funnel_out_of_balance",
+                  "short_because_held",
+                  "short_no_research_scope",
+                  "crm_mapping_failed"
+                ],
+                "type": "string"
+              },
+              "maxItems": 17,
+              "minItems": 1,
+              "title": "Attention Reasons",
+              "type": "array"
+            },
+            "lane_name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "title": "Lane Name",
+              "type": "string"
+            },
+            "next_action": {
+              "enum": [
+                "Enable lane when this rep should receive ready records.",
+                "Review pending ready records.",
+                "Check readiness to find ready contacts.",
+                "Lane is in its target window."
+              ],
+              "title": "Next Action",
+              "type": "string"
+            },
+            "owner_email": {
+              "anyOf": [
+                {
+                  "maxLength": 254,
+                  "pattern": "^[^@\\s]+@[^@\\s]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Owner Email"
+            },
+            "state": {
+              "enum": [
+                "disabled",
+                "review",
+                "below_target",
+                "healthy"
+              ],
+              "title": "State",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "paused",
+                "cant_fill",
+                "sequence_inactive",
+                "needs_retry",
+                "needs_review",
+                "crm_mapping_failed",
+                "out_of_supply",
+                "filling",
+                "full"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "target_active_accounts": {
+              "minimum": 0,
+              "title": "Target Active Accounts",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "lane_name",
+            "owner_email",
+            "status",
+            "state",
+            "attention_reasons",
+            "next_action",
+            "active_account_count",
+            "target_active_accounts"
+          ],
+          "title": "LaneAttentionEntry",
+          "type": "object"
+        },
+        "maxItems": 25,
+        "title": "Attention",
+        "type": "array"
+      },
+      "attention_total": {
+        "minimum": 0,
+        "title": "Attention Total",
+        "type": "integer"
+      },
+      "totals": {
+        "additionalProperties": false,
+        "description": "Lane counts over every lane the actor can see, never a page of them.",
+        "properties": {
+          "below_target_lanes": {
+            "minimum": 0,
+            "title": "Below Target Lanes",
+            "type": "integer"
+          },
+          "disabled_lanes": {
+            "minimum": 0,
+            "title": "Disabled Lanes",
+            "type": "integer"
+          },
+          "enabled_lanes": {
+            "minimum": 0,
+            "title": "Enabled Lanes",
+            "type": "integer"
+          },
+          "healthy_lanes": {
+            "minimum": 0,
+            "title": "Healthy Lanes",
+            "type": "integer"
+          },
+          "lanes_needing_attention": {
+            "minimum": 0,
+            "title": "Lanes Needing Attention",
+            "type": "integer"
+          },
+          "review_lanes": {
+            "minimum": 0,
+            "title": "Review Lanes",
+            "type": "integer"
+          },
+          "total_lanes": {
+            "minimum": 0,
+            "title": "Total Lanes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_lanes",
+          "enabled_lanes",
+          "disabled_lanes",
+          "below_target_lanes",
+          "review_lanes",
+          "healthy_lanes",
+          "lanes_needing_attention"
+        ],
+        "title": "LaneStatusTotals",
+        "type": "object"
+      },
+      "truncated": {
+        "title": "Truncated",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "totals",
+      "attention",
+      "attention_total",
+      "truncated"
+    ],
+    "title": "LaneAttentionResult",
+    "type": "object"
+  }
+}

@@ -1,0 +1,1277 @@
+/* The Brain takes the space its page leaves and never sizes itself from its content, so it
+   stays bounded even where the narrow Knowledge page has an automatic height. The layout
+   fills it by flexing below the mobile controls, never by a percentage of that height. */
+.company-brain {
+  container: company-brain / inline-size;
+  contain: size;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  background: var(--rb-surface);
+  color: var(--rb-text);
+  overflow: hidden;
+}
+.company-brain-layout {
+  display: grid;
+  grid-template-columns:
+    clamp(220px, 16vw, 264px) minmax(0, 1fr)
+    clamp(264px, 20vw, 320px);
+  flex: 1 1 0;
+  min-height: 0;
+}
+.company-brain-center {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.company-brain-tree,
+.company-brain-context {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--rb-surface) 62%, var(--rb-bg));
+}
+.company-brain-tree {
+  --company-brain-row: 28px;
+  overflow: hidden;
+  border-right: 1px solid var(--rb-border);
+}
+.company-brain-context {
+  border-left: 1px solid var(--rb-border);
+}
+.company-brain-tree > * {
+  flex: none;
+}
+/* An open Filters panel shrinks into the rail's leftover height and scrolls by itself, so the
+   page list keeps at least two rows and the footer stays in the rail. */
+.company-brain-tree > .company-brain-filters[open] {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  max-block-size: min(40vh, 320px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.company-brain-tree > .company-brain-filters[open] > .company-brain-filters-summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: color-mix(in srgb, var(--rb-surface) 62%, var(--rb-bg));
+}
+.company-brain-tree > .company-brain-panel-heading {
+  padding: var(--rb-space-md) var(--rb-space-md) var(--rb-space-sm) var(--rb-space-lg);
+}
+.company-brain-tree-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-3xs);
+}
+.company-brain-tree-action {
+  display: grid;
+  place-items: center;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--rb-radius-xs);
+  color: var(--rb-muted);
+}
+.company-brain-tree-action[aria-current='page'] {
+  color: var(--rb-teal-text);
+}
+.company-brain-search {
+  --company-brain-search-height: var(--rb-space-2xl);
+  margin: 0 var(--rb-space-md) var(--rb-space-sm);
+}
+.company-brain-tree summary {
+  list-style: none;
+}
+.company-brain-tree summary::-webkit-details-marker {
+  display: none;
+}
+.company-brain-disclosure-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--rb-muted);
+}
+.company-brain-tree details[open] > summary > .company-brain-disclosure-icon {
+  transform: rotate(90deg);
+}
+.company-brain-filters {
+  margin: 0 var(--rb-space-md) var(--rb-space-2xs);
+}
+.company-brain-tree .company-brain-filters-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-xs);
+  min-height: 28px;
+  padding: var(--rb-space-2xs) var(--rb-space-sm);
+  border-radius: var(--rb-radius-xs);
+  color: var(--rb-muted);
+  font-weight: 600;
+}
+.company-brain-filters-applied {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-xs);
+  min-width: 0;
+  color: var(--rb-teal-text);
+}
+.company-brain-filters-names {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 400;
+}
+.company-brain-filters-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm);
+  padding: var(--rb-space-2xs) var(--rb-space-sm) var(--rb-space-sm);
+}
+.company-brain-filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-xs);
+}
+/* Every library and reader failure shares this one alert style, in the rail and the centre. */
+.company-brain-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rb-space-xs);
+  margin: var(--rb-space-sm) 0;
+  color: var(--rb-danger-text);
+}
+.company-brain-error p {
+  margin: 0;
+}
+.company-brain-tree .company-brain-error {
+  margin: 0 var(--rb-space-md) var(--rb-space-sm);
+}
+.company-brain-tree > .company-brain-tree-footer {
+  padding: var(--rb-space-sm) var(--rb-space-lg) var(--rb-space-md);
+  border-top: 1px solid var(--rb-border);
+}
+.company-brain-tree-footer p {
+  margin: 0;
+}
+.company-brain-panel-heading .rb-type-title-sm {
+  font-size: var(--rb-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rb-muted);
+}
+.company-brain-panel-heading,
+.company-brain-actions,
+.company-brain-properties,
+.company-brain-mobile-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--rb-space-sm);
+}
+.company-brain-panel-heading {
+  justify-content: space-between;
+}
+.company-brain-context > .company-brain-panel-heading {
+  padding: var(--rb-space-md) var(--rb-space-lg) var(--rb-space-xs);
+}
+.company-brain-context > .company-brain-panel-heading + p.rb-type-body-sm:last-child {
+  padding-inline: var(--rb-space-lg);
+}
+.company-brain-context.has-page-links > :not(.company-brain-panel-heading) {
+  margin-inline: var(--rb-space-lg);
+}
+.company-brain-context.has-page-links > .rb-button {
+  align-self: flex-start;
+}
+/* The fixed Ask Aria launcher floats over the rail's end; this clearance lets the last row
+   scroll above it. It applies only while the launcher floats (not in the header) and
+   follows the compact launcher's smaller size. */
+body:has(.rb-aria-launcher:not([data-placement='header'], [data-visibility='hidden']))
+  .company-brain-context {
+  padding-block-end: calc(var(--rb-space-3xl) * 2);
+}
+body:has(
+    .rb-aria-launcher[data-compact='true']:not(
+        [data-placement='header'],
+        [data-visibility='hidden']
+      )
+  )
+  .company-brain-context {
+  padding-block-end: calc(var(--rb-space-3xl) + var(--rb-space-xl) + var(--rb-space-xs));
+}
+.company-brain-tree > .company-brain-tree-scroll {
+  flex: 1;
+  min-height: calc(var(--company-brain-row) * 2 + var(--rb-space-3xs) + var(--rb-space-md));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--rb-space-3xs) var(--rb-space-sm) var(--rb-space-md);
+}
+.company-brain-tree-scroll nav {
+  margin-bottom: var(--rb-space-xs);
+}
+.company-brain-tree-scroll details {
+  margin-bottom: var(--rb-space-3xs);
+}
+.company-brain-tree-scroll details > ul {
+  margin: var(--rb-space-3xs) 0 var(--rb-space-xs) var(--rb-space-md);
+  padding-left: var(--rb-space-sm);
+  border-left: 1px solid var(--rb-border);
+}
+.company-brain-tree-group {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-xs);
+  padding-inline: var(--rb-space-sm);
+  border-radius: var(--rb-radius-xs);
+  color: var(--rb-text);
+}
+.company-brain-tree-count {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--rb-text-2xs);
+  font-weight: 500;
+  color: var(--rb-muted);
+}
+.company-brain-filters-applied .company-brain-tree-count {
+  margin-left: 0;
+  color: var(--rb-teal-text);
+}
+.company-brain-tree-empty {
+  padding: var(--rb-space-sm);
+  color: var(--rb-muted);
+}
+.company-brain-search-results {
+  padding-block: var(--rb-space-2xs);
+}
+.company-brain-search-results ul {
+  transition: opacity var(--rb-motion-control) var(--rb-motion-ease);
+}
+.company-brain-search-results[data-pending='true'] ul {
+  opacity: 0.55;
+}
+.company-brain-search-status,
+.company-brain-search-note {
+  margin: 0;
+  padding: var(--rb-space-3xs) var(--rb-space-sm);
+  color: var(--rb-muted);
+}
+.company-brain-tree-page.company-brain-search-hit {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rb-space-3xs);
+  height: auto;
+  padding-block: var(--rb-space-xs);
+  white-space: normal;
+  overflow: visible;
+}
+.company-brain-search-hit-title {
+  font-weight: 600;
+  color: var(--rb-text);
+  overflow-wrap: anywhere;
+}
+.company-brain-search-hit-snippet {
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-xs);
+  line-height: var(--rb-leading-xs);
+  overflow-wrap: anywhere;
+}
+.company-brain-search-hit-snippet mark {
+  background: var(--rb-teal-soft);
+  color: var(--rb-teal-text);
+  border-radius: 2px;
+  padding-inline: 1px;
+}
+.company-brain-search-hit-meta {
+  color: var(--rb-muted);
+  font-size: var(--rb-text-2xs);
+}
+.company-brain-tree-continue {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--rb-space-xs);
+  padding: var(--rb-space-sm);
+}
+.company-brain-tree ul,
+.company-brain-context ul,
+.company-brain-graph-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.company-brain-tree summary {
+  cursor: pointer;
+  min-height: 30px;
+  padding-block: var(--rb-space-2xs);
+}
+.company-brain-tree-page,
+.company-brain-index-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  text-align: left;
+  width: 100%;
+  min-height: 28px;
+  padding: var(--rb-space-2xs) var(--rb-space-sm);
+  gap: var(--rb-space-sm);
+  border-radius: var(--rb-radius-xs);
+  background: transparent;
+  color: var(--rb-text-body);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A page title is the row's only in-flow text. A bare text node in this flex row cannot
+   take text-overflow, so it clipped mid-word (sweep P0-2). This box truncates it, and the
+   row's title attribute keeps the full value reachable. */
+.company-brain-tree-page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.company-brain-tree-page[aria-current='page'] {
+  background: var(--rb-teal-soft);
+  color: var(--rb-teal-text);
+  font-weight: 600;
+}
+.company-brain-tree-page small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: calc(-1 * var(--rb-space-3xs) / 2);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.company-brain-index-row span {
+  display: block;
+  color: var(--rb-muted);
+}
+.company-brain-tree-page small,
+.company-brain-context small {
+  color: var(--rb-muted);
+}
+.company-brain-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--rb-space-3xl);
+}
+.company-brain-document,
+.company-brain-document-controls,
+.company-brain-page-actions {
+  padding: var(--rb-space-xl);
+}
+.company-brain-document {
+  max-width: 720px;
+  margin-inline: auto;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+/* The controls and the page action row share the document column, so the
+   article title/body and its actions start at the same x. */
+.company-brain-document-controls,
+.company-brain-page-actions {
+  max-width: 720px;
+  margin-inline: auto;
+  width: 100%;
+}
+/* Keyed to the reader's type roles, not to a tag. The title and the sections
+   share the document, and while both were `h1`/`h2` a tag selector happened to
+   separate them; moving the outline must not move the spacing. The reset makes
+   that structural: a heading is flush unless a reader role spaces it, so a
+   heading carrying no role (the WikiPanel status placeholder does not) can never
+   pick up a UA margin. */
+.company-brain-document :is(h1, h2, h3) {
+  margin-block: 0;
+}
+.company-brain-document .rb-type-reader-title {
+  margin-bottom: var(--rb-space-lg);
+}
+.company-brain-document .rb-type-reader-section {
+  margin-top: var(--rb-space-xl);
+}
+/* The status placeholder is a page-scale heading with no reader role, so the
+   reset above flushes it. It still needs the gap under it that a document title
+   has, keyed to its role and its status container rather than to its tag. */
+.company-brain-document[role='status'] > .rb-type-page {
+  margin-bottom: var(--rb-space-lg);
+}
+.company-brain-properties {
+  align-items: flex-start;
+  margin-block: var(--rb-space-lg);
+}
+.company-brain-properties > div {
+  min-width: 0;
+  flex: 1 1 10rem;
+}
+.company-brain-properties dd {
+  margin: 0;
+  margin-top: var(--rb-space-2xs);
+}
+.company-brain-literal {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.company-brain-fact,
+.company-brain-change,
+.company-brain-index-row {
+  border-bottom: 1px solid var(--rb-border);
+  padding-block: var(--rb-space-sm);
+}
+.company-brain-context li {
+  padding-block: var(--rb-space-sm);
+}
+.company-brain-context a,
+.wiki-inline-link {
+  color: var(--rb-teal-text);
+  text-decoration: underline;
+  text-underline-offset: var(--rb-space-3xs);
+}
+.wiki-unresolved-link {
+  color: var(--rb-muted);
+  text-decoration: underline dotted;
+}
+.wiki-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--rb-space-3xs);
+  height: 40px;
+  padding: 0 var(--rb-space-sm);
+  border-bottom: 1px solid var(--rb-border);
+  background: color-mix(in srgb, var(--rb-surface) 40%, var(--rb-bg));
+  flex-shrink: 0;
+}
+.wiki-tablist {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wiki-tablist::-webkit-scrollbar {
+  display: none;
+}
+.wiki-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-3xs);
+  height: 32px;
+  max-width: 220px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: var(--rb-radius-control) var(--rb-radius-control) 0 0;
+  color: var(--rb-muted);
+  flex: none;
+}
+.wiki-tab.is-active {
+  height: 33px;
+  margin-bottom: calc(-1 * var(--rb-space-3xs) / 2);
+  background: var(--rb-surface);
+  border-color: var(--rb-border);
+}
+.wiki-tab-label {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-xs);
+  flex: 1 1 auto;
+  height: 100%;
+  padding: 0 var(--rb-space-xs) 0 var(--rb-space-md);
+  background: transparent;
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.wiki-tab-label svg {
+  flex-shrink: 0;
+}
+.wiki-tab-close {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  margin-right: var(--rb-space-2xs);
+  background: transparent;
+  border-radius: var(--rb-radius-xs);
+  color: var(--rb-muted);
+  flex: none;
+}
+.wiki-tab-new {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 0 var(--rb-space-3xs) var(--rb-space-2xs);
+  border-radius: var(--rb-radius-xs);
+  color: var(--rb-muted);
+  flex: none;
+}
+.wiki-tab-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wiki-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-2xs);
+  height: 44px;
+  padding: 0 var(--rb-space-md);
+  border-bottom: 1px solid var(--rb-border);
+}
+.wiki-toolbar-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--rb-radius-xs);
+}
+.wiki-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-md);
+}
+.wiki-editor .wiki-footnote {
+  color: var(--rb-muted);
+}
+.wiki-category-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.wiki-category-question {
+  color: var(--rb-text);
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: var(--rb-space-sm);
+}
+.wiki-category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--rb-space-sm);
+}
+.wiki-category-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-2xs, 2px);
+  align-items: flex-start;
+  text-align: left;
+  padding: var(--rb-space-sm) var(--rb-space-md);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-md);
+  background: var(--rb-surface);
+  color: var(--rb-text);
+  cursor: pointer;
+  transition:
+    border-color var(--rb-motion-control) var(--rb-motion-ease),
+    background-color var(--rb-motion-control) var(--rb-motion-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .wiki-category-card:hover:not(:disabled) {
+    border-color: var(--rb-border-strong);
+    background: var(--rb-surface-muted);
+  }
+}
+.wiki-category-card[aria-pressed='true'] {
+  border-color: var(--rb-teal);
+  background: var(--rb-surface-muted);
+}
+.wiki-category-card:focus-visible {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: 2px;
+}
+.wiki-category-name {
+  font-weight: 600;
+}
+.wiki-editor-actions {
+  display: flex;
+  gap: var(--rb-space-sm);
+}
+.wiki-form-error {
+  color: var(--rb-danger-text);
+}
+.wiki-md-quote {
+  border-left: 3px solid var(--rb-border);
+  margin: 0;
+  padding-left: var(--rb-space-lg);
+}
+.wiki-md-code {
+  background: var(--rb-surface-muted);
+  border-radius: var(--rb-radius-sm);
+}
+.wiki-graph {
+  min-width: 0;
+}
+.wiki-graph-stage {
+  position: relative;
+  height: 560px;
+  overflow: hidden;
+}
+.wiki-graph.is-small .wiki-graph-stage {
+  height: calc(var(--rb-space-3xl) * 5);
+}
+.wiki-graph.is-small .wiki-graph-zoom {
+  flex-direction: row;
+}
+.wiki-graph.is-small .wiki-graph-zoom button {
+  border-block-end: 0;
+  border-inline-end: 1px solid var(--rb-border-soft);
+}
+.wiki-graph.is-small .wiki-graph-zoom button:last-child {
+  border-inline-end: 0;
+}
+.wiki-graph.is-small .wiki-graph-hint {
+  inset-block-end: calc(var(--rb-space-2xl) + var(--rb-space-lg));
+  inset-inline: var(--rb-space-sm);
+}
+.company-brain-mobile-controls,
+.company-brain-panel-close {
+  display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .company-brain-tree-page:hover,
+  .company-brain-index-row:hover {
+    background: var(--rb-teal-soft);
+  }
+  .company-brain-tree-action:hover,
+  .company-brain-tree summary:hover {
+    background: var(--rb-surface-muted);
+    color: var(--rb-text);
+  }
+}
+@container company-brain (max-width: 1100px) {
+  .company-brain-layout {
+    grid-template-columns: 264px minmax(0, 1fr);
+  }
+  .company-brain-context {
+    display: none;
+  }
+  .company-brain-mobile-controls {
+    display: flex;
+    padding: var(--rb-space-sm);
+  }
+  .company-brain-layout {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .show-links .company-brain-context {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .show-links .company-brain-center {
+    display: none;
+  }
+  /* The open drawer fills the layout's one remaining grid row and is its only scroll, so
+     its heading and Close stay pinned and every settings row stays reachable. */
+  .show-links .company-brain-context {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .show-links .company-brain-graph-pages {
+    max-block-size: none;
+  }
+  .show-links .company-brain-context > .company-brain-panel-heading {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: color-mix(in srgb, var(--rb-surface) 62%, var(--rb-bg));
+  }
+  .company-brain-panel-close {
+    display: inline-flex;
+  }
+}
+@container company-brain (max-width: 768px) {
+  .company-brain-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .company-brain-tree {
+    display: none;
+  }
+  .show-pages .company-brain-tree {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .show-pages .company-brain-center {
+    display: none;
+  }
+  .show-links .company-brain-context {
+    grid-column: 1;
+  }
+  .company-brain-document,
+  .company-brain-document-controls,
+  .company-brain-page-actions {
+    padding: var(--rb-space-lg);
+  }
+}
+@media (pointer: coarse) {
+  .wiki-graph-zoom button {
+    min-inline-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+    min-block-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+}
+.wiki-graph-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.wiki-graph-canvas:active {
+  cursor: grabbing;
+}
+.wiki-graph-edge {
+  stroke: var(--rb-border-strong);
+}
+.wiki-graph-edge.is-active {
+  stroke: var(--rb-teal);
+}
+.wiki-graph-node {
+  cursor: pointer;
+}
+.wiki-graph-hit {
+  fill: transparent;
+}
+.wiki-graph-halo {
+  fill: color-mix(in srgb, var(--rb-teal) 16%, transparent);
+  pointer-events: none;
+}
+.wiki-graph-node circle:not(.wiki-graph-hit, .wiki-graph-halo, .wiki-graph-group-ring) {
+  fill: var(--company-brain-group, var(--rb-muted));
+}
+/*
+ * A folded population is one node drawn as a collection: two concentric rings and a core,
+ * all in the group's own kind colour. The glyph reads as "many pages behind this dot"
+ * without a legend, and it takes the same `--company-brain-group` token a page of that kind
+ * takes, so the group and its members can never disagree about colour.
+ */
+.wiki-graph-node.is-group {
+  cursor: pointer;
+}
+.wiki-graph-node.is-group .wiki-graph-group-ring {
+  fill: none;
+  stroke: var(--company-brain-group, var(--rb-muted));
+  stroke-width: 1.6;
+}
+.wiki-graph-node.is-group .wiki-graph-group-ring.is-inner {
+  stroke-width: 1.1;
+  opacity: 0.55;
+}
+.wiki-graph-node.is-group .wiki-graph-group-core {
+  fill: var(--company-brain-group, var(--rb-muted));
+}
+.wiki-graph-node.is-group:focus-visible {
+  outline: 2px solid var(--rb-teal);
+  outline-offset: 2px;
+  border-radius: var(--rb-radius-control);
+}
+.wiki-graph-node.is-entity circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  fill: var(--rb-teal);
+}
+.wiki-graph-node.is-cluster circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  fill: var(--rb-warning);
+}
+.wiki-graph-node.is-playbook circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  fill: var(--rb-info);
+}
+.wiki-graph-node.is-motion_brief circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  fill: var(--rb-orange);
+}
+.wiki-graph-node.is-wiki_article circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  fill: var(--rb-teal-dark);
+}
+.wiki-graph-node.is-selected circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  fill: var(--rb-teal);
+}
+.wiki-graph-node.is-active circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  stroke: var(--rb-surface);
+}
+.wiki-graph-node.is-match circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  stroke: var(--rb-teal-text);
+  stroke-width: 2;
+}
+.wiki-graph-node.is-unlinked circle:not(.wiki-graph-hit, .wiki-graph-halo) {
+  stroke: var(--rb-warning-text);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+.wiki-graph-label {
+  fill: var(--rb-muted);
+  font-weight: 500;
+  pointer-events: none;
+}
+.wiki-graph-label.is-active {
+  fill: var(--rb-text);
+  font-weight: 700;
+}
+.wiki-graph-zoom {
+  position: absolute;
+  inset-block-end: calc(var(--rb-space-lg) - var(--rb-space-3xs));
+  inset-inline-end: calc(var(--rb-space-lg) - var(--rb-space-3xs));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-control);
+  background-color: var(--rb-surface);
+  box-shadow: var(--rb-elev-raised);
+}
+.wiki-graph-zoom button {
+  display: grid;
+  place-items: center;
+  inline-size: var(--rb-space-2xl);
+  block-size: var(--rb-space-2xl);
+  border: 0;
+  border-block-end: 1px solid var(--rb-border-soft);
+  background-color: transparent;
+  color: var(--rb-text-body);
+  font-size: var(--rb-text-md);
+  cursor: pointer;
+}
+.wiki-graph-zoom button:last-child {
+  border-block-end: 0;
+}
+/* The floating Ask Aria launcher covers the canvas's bottom-right corner, where the zoom group
+   sits (sweep P0-4). While it floats, the zoom group lifts above its footprint, the same
+   clearance the rail reserves: the desktop pill, or the compact circle. */
+body:has(.rb-aria-launcher:not([data-placement='header'], [data-visibility='hidden']))
+  .wiki-graph-zoom {
+  inset-block-end: calc(var(--rb-space-3xl) * 2);
+}
+body:has(
+    .rb-aria-launcher[data-compact='true']:not(
+        [data-placement='header'],
+        [data-visibility='hidden']
+      )
+  )
+  .wiki-graph-zoom {
+  inset-block-end: calc(var(--rb-space-3xl) + var(--rb-space-xl) + var(--rb-space-xs));
+}
+/* The preview-cap sentence runs along the bottom of the graph, the band the floating launcher
+   covers: "...The library is larger than this first view..." was cut under it (sweep P0-4). While
+   the launcher floats, the sentence wraps short of the launcher's footprint. */
+body:has(.rb-aria-launcher:not([data-placement='header'], [data-visibility='hidden']))
+  .company-brain-graph-cap {
+  padding-inline-end: calc(var(--rb-space-3xl) * 4);
+}
+body:has(
+    .rb-aria-launcher[data-compact='true']:not(
+        [data-placement='header'],
+        [data-visibility='hidden']
+      )
+  )
+  .company-brain-graph-cap {
+  padding-inline-end: calc(var(--rb-space-3xl) * 2);
+}
+/* The legend is the graph's last row, so its relationship chips land in the launcher's
+   corner. While the launcher floats, the bar stops short of the same footprint the cap
+   sentence above it already reserves. */
+body:has(.rb-aria-launcher:not([data-placement='header'], [data-visibility='hidden']))
+  .company-brain-graph
+  > .knowledge-graph-legend {
+  padding-inline-end: calc(var(--rb-space-3xl) * 4);
+}
+body:has(
+    .rb-aria-launcher[data-compact='true']:not(
+        [data-placement='header'],
+        [data-visibility='hidden']
+      )
+  )
+  .company-brain-graph
+  > .knowledge-graph-legend {
+  padding-inline-end: calc(var(--rb-space-3xl) * 2);
+}
+.wiki-graph-hint {
+  position: absolute;
+  inset-block-end: calc(var(--rb-space-lg) - var(--rb-space-3xs));
+  inset-inline-start: calc(var(--rb-space-lg) + var(--rb-space-3xs));
+  z-index: 2;
+  margin-block: 0;
+  font-size: var(--rb-text-2xs);
+  color: var(--rb-muted);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .wiki-graph-zoom button:hover {
+    background-color: var(--rb-surface-muted);
+  }
+}
+
+@media (pointer: coarse) {
+  .company-brain-search {
+    --company-brain-search-height: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+  .company-brain-tree {
+    --company-brain-row: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+  .company-brain-tree summary,
+  .company-brain-tree .company-brain-filters-summary,
+  .company-brain-tree-page {
+    min-block-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+}
+
+@media (pointer: coarse) {
+  .wiki-inline-link,
+  .company-brain-context a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+}
+
+/* Graph view: the graph tab's center is one full-height canvas under a compact count bar. */
+.company-brain-scroll:has(> .company-brain-graph) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 0;
+}
+.company-brain-scroll:has(> .company-brain-graph) > .company-brain-page-actions:empty {
+  display: none;
+}
+.company-brain-graph {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.company-brain-graph-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--rb-space-xs) var(--rb-space-sm);
+  padding: var(--rb-space-md) var(--rb-space-lg) var(--rb-space-xs);
+}
+.company-brain-graph-bar :is(h1, h2) {
+  margin: 0;
+}
+.company-brain-graph-count,
+.company-brain-graph-num {
+  font-variant-numeric: tabular-nums;
+  color: var(--rb-muted);
+}
+.company-brain-graph-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-xs) var(--rb-space-sm);
+  margin: 0;
+  padding: 0 var(--rb-space-lg) var(--rb-space-xs);
+  color: var(--rb-text-body);
+}
+.company-brain-graph-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.company-brain-graph-body > p {
+  padding: var(--rb-space-lg);
+}
+.company-brain-graph-body > .wiki-graph-stage {
+  flex: 1;
+  height: auto;
+  min-height: calc(var(--rb-space-3xl) * 8);
+  background-color: var(--rb-surface);
+  background-image: radial-gradient(var(--rb-border-soft) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.company-brain-graph-body > .wiki-graph {
+  padding: 0 var(--rb-space-lg) var(--rb-space-lg);
+}
+/* The folded population's panel: one card under the canvas, in the surface's own tokens.
+   It is the group's one place to say what it stands for and to reach its pages. */
+.company-brain-graph-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm);
+  margin: 0 var(--rb-space-lg) var(--rb-space-lg);
+  padding: var(--rb-space-md);
+  border: 1px solid var(--rb-border);
+  border-radius: var(--rb-radius-control);
+  background: var(--rb-surface);
+}
+.company-brain-graph-group-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--rb-space-sm);
+}
+.company-brain-graph-group-head h3 {
+  margin: 0;
+  color: var(--rb-text);
+}
+.company-brain-graph-group p {
+  margin: 0;
+  color: var(--rb-text-body);
+}
+/* The typed key under the canvas: the shared legend bar, pinned below the scrolling
+   canvas body so it is on screen at every height, inset to this column, with the
+   classification dot the canvas node and the rail row already use. */
+.company-brain-graph > .knowledge-graph-legend {
+  padding-inline: var(--rb-space-lg);
+}
+.knowledge-graph-legend-button[aria-pressed='false'] .company-brain-group-dot {
+  opacity: 0.25;
+}
+/* Graph settings rail: the reference's Filters, Mode, Groups, peek and keyboard list. */
+.company-brain-rail-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rb-space-sm);
+  padding: var(--rb-space-md) var(--rb-space-lg);
+  border-bottom: 1px solid var(--rb-border);
+}
+.company-brain-rail-block > p {
+  margin: 0;
+}
+.company-brain-rail-section {
+  margin: 0;
+  font-size: var(--rb-text-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--rb-muted);
+}
+.company-brain-graph-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rb-space-xs) var(--rb-space-sm);
+  color: var(--rb-text-body);
+}
+/* A toggle row is one label: the switch, its text and its count on a single line. */
+.company-brain-graph-toggle {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--rb-space-sm);
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+  min-block-size: var(--rb-space-xl);
+  color: var(--rb-text-body);
+  cursor: pointer;
+}
+.company-brain-graph-toggle-text {
+  flex: 1;
+  min-width: 0;
+}
+.company-brain-graph-num {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--rb-text-2xs);
+  white-space: nowrap;
+}
+.company-brain-group {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-sm);
+  width: 100%;
+  min-height: 28px;
+  padding: var(--rb-space-3xs) var(--rb-space-xs);
+  border: 0;
+  border-radius: var(--rb-radius-xs);
+  background: none;
+  font: inherit;
+  font-size: var(--rb-text-sm);
+  line-height: var(--rb-leading-sm);
+  color: var(--rb-text);
+  text-align: left;
+  cursor: pointer;
+}
+.company-brain-group > span:not(.company-brain-graph-num) {
+  flex: 1;
+  min-width: 0;
+}
+.company-brain-group[aria-pressed='false'] {
+  color: var(--rb-muted);
+}
+.company-brain-group[aria-pressed='false'] .company-brain-group-dot {
+  opacity: 0.25;
+}
+.company-brain-group-dot {
+  display: inline-block;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--rb-radius-full);
+  background: var(--company-brain-group, var(--rb-muted));
+}
+/* One local mapping per classification type, shared by canvas nodes and rail dots: each
+   group takes the existing token nearest its reference color. There is no `company`
+   mapping: `company` is a legacy wire alias of `account`, resolved in `businessKind`, so
+   a legacy row draws in its role group's color rather than in a group of its own. An
+   organization draws in its role group (`role_*`); `role_none` is the "Needs a role" group. */
+.company-brain-group-dot.is-role_self,
+.wiki-graph-node.is-role_self {
+  --company-brain-group: var(--rb-teal-text);
+}
+.company-brain-group-dot.is-role_competitor,
+.wiki-graph-node.is-role_competitor {
+  --company-brain-group: var(--rb-danger);
+}
+.company-brain-group-dot.is-role_customer,
+.wiki-graph-node.is-role_customer {
+  --company-brain-group: var(--rb-success-text);
+}
+.company-brain-group-dot.is-role_prospect,
+.wiki-graph-node.is-role_prospect {
+  --company-brain-group: var(--rb-info);
+}
+.company-brain-group-dot.is-role_partner,
+.wiki-graph-node.is-role_partner {
+  --company-brain-group: var(--rb-ai);
+}
+.company-brain-group-dot.is-role_other,
+.wiki-graph-node.is-role_other {
+  --company-brain-group: var(--rb-border-strong);
+}
+.company-brain-group-dot.is-role_none,
+.wiki-graph-node.is-role_none {
+  --company-brain-group: var(--rb-muted);
+}
+.company-brain-group-dot.is-person,
+.wiki-graph-node.is-person {
+  --company-brain-group: var(--rb-warning-text);
+}
+.company-brain-group-dot.is-segment,
+.wiki-graph-node.is-segment {
+  --company-brain-group: var(--rb-border-strong);
+}
+.company-brain-group-dot.is-concept,
+.wiki-graph-node.is-concept {
+  --company-brain-group: var(--rb-text-body);
+}
+.company-brain-group-dot.is-fact,
+.wiki-graph-node.is-fact {
+  --company-brain-group: var(--rb-teal);
+}
+.company-brain-group-dot.is-play,
+.wiki-graph-node.is-play {
+  --company-brain-group: var(--rb-ai);
+}
+.company-brain-group-dot.is-brief,
+.wiki-graph-node.is-brief {
+  --company-brain-group: var(--rb-teal-dark);
+}
+.company-brain-group-dot.is-outcome,
+.wiki-graph-node.is-outcome {
+  --company-brain-group: var(--rb-warning);
+}
+.company-brain-group-dot.is-source,
+.wiki-graph-node.is-source {
+  --company-brain-group: var(--rb-info);
+}
+.company-brain-group-dot.is-agent,
+.wiki-graph-node.is-agent {
+  --company-brain-group: var(--rb-success);
+}
+/*
+ * The six filing groups. Each reuses a semantic token the palette already carries, so a
+ * typed page is painted by the same design system as every other group and no raw palette
+ * value enters the stylesheet.
+ */
+.company-brain-group-dot.is-brain_company,
+.wiki-graph-node.is-brain_company {
+  --company-brain-group: var(--rb-teal-text);
+}
+.company-brain-group-dot.is-brain_market,
+.wiki-graph-node.is-brain_market {
+  --company-brain-group: var(--rb-info);
+}
+.company-brain-group-dot.is-brain_story,
+.wiki-graph-node.is-brain_story {
+  --company-brain-group: var(--rb-ai);
+}
+.company-brain-group-dot.is-brain_motion,
+.wiki-graph-node.is-brain_motion {
+  --company-brain-group: var(--rb-warning);
+}
+.company-brain-group-dot.is-brain_memory,
+.wiki-graph-node.is-brain_memory {
+  --company-brain-group: var(--rb-teal-dark);
+}
+.company-brain-group-dot.is-brain_support,
+.wiki-graph-node.is-brain_support {
+  --company-brain-group: var(--rb-success-text);
+}
+.company-brain-group-dot.is-unclassified,
+.wiki-graph-node.is-unclassified {
+  --company-brain-group: var(--rb-text);
+}
+.company-brain-peek-title {
+  display: flex;
+  align-items: center;
+  gap: var(--rb-space-xs);
+  overflow-wrap: anywhere;
+}
+.company-brain-peek-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--rb-space-xs);
+}
+.company-brain-peek-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--rb-text-body);
+}
+.company-brain-graph-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  /* Every loaded page stays in the list; the list scrolls by itself and roving focus
+     scrolls the focused row into view. */
+  max-block-size: min(50dvh, calc(var(--rb-space-3xl) * 10));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.company-brain-graph-pages .company-brain-tree-page[aria-current='true'] {
+  background: var(--rb-teal-soft);
+  color: var(--rb-teal-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .company-brain-group:hover {
+    background: var(--rb-surface-muted);
+  }
+}
+@media (pointer: coarse) {
+  .company-brain-group {
+    min-block-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+  .company-brain-graph-toggle {
+    min-block-size: calc(var(--rb-space-3xl) + var(--rb-space-2xs));
+  }
+}
+
+/* The waiting count is a standing line above the reader, never a squeezed row: the strip takes
+   its own height and the three-column layout below stays the flex child that absorbs a short
+   viewport (`.company-brain` is `contain: size` with `overflow: hidden`). */
+.company-brain-waiting {
+  flex: none;
+  padding: var(--rb-space-sm) var(--rb-space-lg);
+}
