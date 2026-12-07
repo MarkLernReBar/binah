@@ -2,6 +2,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -25,12 +26,14 @@ function formatCount(count: number): string {
   return count.toLocaleString('en-US');
 }
 
+const DEFAULT_OPTIONS: TabOption[] = ['Overview', 'Cadence', 'Activity'];
+
 export function Tabs({
-  options = ['Overview', 'Cadence', 'Activity'],
+  options = DEFAULT_OPTIONS,
   value,
   onValueChange,
 }: TabsProps) {
-  const normalizedOptions = options.map(normalizeTab);
+  const normalizedOptions = useMemo(() => options.map(normalizeTab), [options]);
   const [internalValue, setInternalValue] = useState(value ?? normalizedOptions[0]?.value ?? '');
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tablistRef = useRef<HTMLDivElement | null>(null);
@@ -68,7 +71,7 @@ export function Tabs({
     }
     document.fonts?.ready.then(measure).catch(() => undefined);
     return () => observer?.disconnect();
-  }, [currentValue, normalizedOptions.length]);
+  }, [currentValue, normalizedOptions]);
 
   function selectTab(nextValue: string) {
     if (!controlled) setInternalValue(nextValue);

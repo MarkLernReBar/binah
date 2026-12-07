@@ -395,16 +395,16 @@ class OrganizationKnowledgeRegistry:
             self.observers.copy(),
         )
         try:
-            for value in contribution.providers:
-                self._register(self.providers, value)
-            for value in contribution.claim_types:
-                self._register(self.claim_types, value)
-            for value in contribution.authorities:
-                self._register(self.authorities, value)
-            for value in contribution.publishers:
-                self._register(self.publishers, value)
-            for value in contribution.observers:
-                self._register(self.observers, value)
+            for provider in contribution.providers:
+                self._register(self.providers, provider)
+            for claim_type in contribution.claim_types:
+                self._register(self.claim_types, claim_type)
+            for authority in contribution.authorities:
+                self._register(self.authorities, authority)
+            for publisher in contribution.publishers:
+                self._register(self.publishers, publisher)
+            for observer in contribution.observers:
+                self._register(self.observers, observer)
             self.validate()
         except Exception:
             (

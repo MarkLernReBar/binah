@@ -7,7 +7,7 @@ Binah enforces PostgreSQL Row-Level Security under a `NOBYPASSRLS` role, gates s
 [![CI](https://github.com/MarkLernReBar/binah/actions/workflows/ci.yml/badge.svg)](https://github.com/MarkLernReBar/binah/actions/workflows/ci.yml)
 ![Stack](https://img.shields.io/badge/stack-Django%205.2%20%2B%20React%2019%20%2B%20PostgreSQL%20RLS-1f6feb)
 ![Docker Compose](https://img.shields.io/badge/runtime-Docker%20Compose-2496ed)
-![Verified Tests](https://img.shields.io/badge/verified%20tests-777%20frontend%20%2B%20118%20backend%20unit-2ea043)
+![Verified Tests](https://img.shields.io/badge/verified%20tests-777%20frontend%20%2B%20531%20backend-2ea043)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 ## Why standard approaches break
@@ -71,14 +71,15 @@ You can also run the backend syntax check, Django system check, non-database uni
 
 ```sh
 python3 -m compileall -q backend
-cd frontend && npm ci && npm run type-check && npm run lint && npm run test && npm run build
+mypy backend/organization_knowledge/registries.py --ignore-missing-imports
+cd frontend && npm ci && npm run type-check && npm run lint -- --max-warnings 0 && npm run test && npm run build
 ```
 
-Observed output on this repository:
+Observed output from CI and local verification on this repository:
 
 ```text
-frontend: 44 test files passed, 777 tests passed (vitest run), tsc -b clean, vite build clean
-backend:  compileall clean, manage.py check 0 issues, 118 non-DB unit tests passed
+frontend: 44 test files passed, 777 tests passed (vitest run), tsc -b clean, eslint 0 warnings, vite build clean
+backend:  compileall clean, mypy registries clean, manage.py check 0 issues, 524 non-DB unit tests passed (33 files), 7 PostgreSQL 16 RLS acceptance tests passed (binah/tests)
 ```
 
 ## Optional model-assisted intake and retrieval
